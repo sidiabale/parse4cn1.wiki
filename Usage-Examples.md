@@ -549,7 +549,7 @@ Display.getInstance().callSeriallyAndWait(new Runnable() {
 
     @Override
     public void run() {
-        f.setVisible(true);
+        f.setVisible(true); // Set to false if you don't want the GUI to be shown
         // <Do something with the parse library here>
         // Close frame
         f.dispatchEvent(new WindowEvent(f, WindowEvent.WINDOW_CLOSING));
