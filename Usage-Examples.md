@@ -41,10 +41,15 @@
   - [Uploading Files](#uploading-files)
   - [Associating with Objects](#associating-with-objects)
   - [Deleting Files](#deleting-files)
+- [GeoPoints](#geopoints)
+  - [GeoPoint](#geopoint)
+  - [Geo Queries](#geo-queries)
+- [Config](#config)
 - [Cloud Code](#cloud-code)
   - [Cloud Functions](#cloud-functions)
   - [Background Jobs](#background-jobs)
 - [Advanced Usage](#advanced-usage)
+  - [Serializing ParseObjects](#serializing-parseobjects)
   - [Using parse4cn1 in a Regular Java Project](#using-parse4cn1-in-a-regular-java-project)
   - [Creating Custom ParseObject Sub-classes](#creating-custom-parseobject-sub-classes)
     - [Registering Custom Sub-Classes](#registering-custom-sub-classes)
@@ -97,7 +102,7 @@ boolean cheatMode = gameScore.getBoolean("cheatMode");
 ```
 
 ### Retrieving Object Metadata ###
-The three special values have their own accessors: 
+The three special values have their own accessors:
 
 ```
 String objectId = gameScore.getObjectId();
@@ -122,11 +127,11 @@ gameScore.save();
 ```
 // increment by 1
 gameScore.increment("score");  // use increment(key, amount) for non-unity increment
-gameScore.save(); 
+gameScore.save();
 
 // decrement
 gameScore.increment("score", -1);
-gameScore.save(); 
+gameScore.save();
 ```
 
 ### Arrays ###
@@ -156,12 +161,37 @@ gameScore.delete();
 
 ### Deleting a Field ###
 ```
-gameScore.deleteField("score"); 
+gameScore.deleteField("score");
 ```
 
 ### Batch Operations ###
 
-TODO (not yet implemented)
+```
+// Create objects locally
+final ParseObject gameScore1 = ParseObject.create(classGameScore);
+gameScore1.put("playerName", "Sean Plott");
+gameScore1.put("score", 1337);
+
+final ParseObject gameScore2 = ParseObject.create(classGameScore);
+gameScore2.put("playerName", "ZeroCool");
+gameScore2.put("score", 1338);
+
+// Run a batch to persist the objects to Parse
+ParseBatch batch = ParseBatch.create();
+batch.addObject(gameScore1, ParseBatch.EBatchOpType.CREATE);
+batch.addObject(gameScore2, ParseBatch.EBatchOpType.CREATE);
+
+if (batch.execute()) {
+     // Batch operation succeeded
+}
+
+// Updating and deleting via batch operations is also possible
+gameScore1.put("score", 999999);
+batch.addObject(gameScore1, ParseBatch.EBatchOpType.UPDATE);
+batch.addObject(gameScore2, ParseBatch.EBatchOpType.DELETE);
+
+batch.execute();
+```
 
 * * *
 
@@ -205,7 +235,7 @@ final String emailVerified = "emailVerified";
 user.put("email", "coolguy@iloveapps.com");
 user.save();
 
-// If email verification is enabled, verification email is sent and the emailVerified field is automatically created 
+// If email verification is enabled, verification email is sent and the emailVerified field is automatically created
 boolean emailVerified = user.getBoolean("emailVerified");
 ```
 
@@ -381,7 +411,7 @@ List<ParseObject> results = query.find();
 For example, if each Comment has a Post object in its post field, you can fetch comments for a particular Post:
 ```
 ParseQuery<ParseObject> query = ParseQuery.getQuery("Comment");
-query.whereEqualTo("post", postObject /* existing ParseObject */); 
+query.whereEqualTo("post", postObject /* existing ParseObject */);
 List<ParseObject> results = query.find();
 ```
 
@@ -503,7 +533,7 @@ Deleting files requires the Master Key which is deliberately not exposed via thi
 // Unconditionally deletes the file with the provided filename
 // This method should be used with care!!!
 Parse.Cloud.define("deleteFile", function(request, response) {
-  
+
   var filename = request.params.filename;
   if (!filename) {
     response.error("Filename is not defined");
@@ -526,6 +556,75 @@ Parse.Cloud.define("deleteFile", function(request, response) {
 });
 ```
 
+* * *
+# GeoPoints #
+## GeoPoint ##
+
+A GeoPoint can be created and associated with a ParseObject as follows: 
+```
+ParseObject obj = ParseObject.create("PlaceObject");
+obj.put("location", new ParseGeoPoint(40, -30));
+obj.save();
+
+// Retrieval 
+ParseGeoPoint geoPoint = obj.getParseGeoPoint("location");
+```
+
+## Geo Queries ##
+
+Queries based on location can be performed using the `whereNear()` clause as illustrated below:
+
+```
+final ParseGeoPoint refPoint = new ParseGeoPoint(30, -20);
+ParseQuery query = ParseQuery.getQuery("PlaceObject");
+query.whereNear("location", refPoint);
+        
+// Results will be ordered by distance from refPoint
+List<ParseObject> results = query.find();
+```
+
+To limit the search to a maximum distance add a `whereWithin*()` constraint:
+
+```
+// Limit radius
+final double maxDistanceInMi = 10;
+final ParseGeoPoint refPoint = new ParseGeoPoint(30, -20);
+
+ParseQuery query = ParseQuery.getQuery("PlaceObject");
+query.whereWithinMiles(fieldLocation, refPoint, maxDistanceInMi);
+        
+// Results will be ordered by distance from refPoint
+List<ParseObject> results = query.find();
+```
+
+It's also possible to query for the set of objects that are contained within a particular area using a `whereWithinGeoBox()` constraint:
+
+```
+final ParseGeoPoint northEast = new ParseGeoPoint(70, -10);
+final ParseGeoPoint southWest = new ParseGeoPoint(0, -40);
+query = ParseQuery.getQuery("PizzaPlaceObject");
+query.whereWithinGeoBox(fieldLocation, southWest, northEast);
+List<ParseObject> results = query.find();
+```
+
+* * *
+# Config #
+Parse Config is a way to configure your applications remotely by storing a single configuration object on Parse. Parse config values can be retrieved as illustrated below.
+
+```
+// Retrieve config
+ParseConfig config = ParseConfig.getInstance();
+
+// Retrieve config items
+boolean boolVal = config.getBoolean("configSetup");
+String strVal = config.getString("welcomeMessage");
+int intVal = config.getInt("winningNumber");
+Date dateVal = config.getDate("lastUpdate");
+Map objectVal = (Map) config.get("data");
+List arrayVal = config.getList("betaTestUserIds");
+ParseGeoPoint geoPoint = config.getParseGeoPoint("eventLocation");
+ParseFile file = config.getParseFile("backgroundImage");
+```
 
 * * *
 # Cloud Code #
@@ -578,6 +677,32 @@ assertEqual("{}", jobTriggerResult, "On successful trigger, result should be emp
 * * *
 # Advanced Usage #
 The following are examples of functionality that goes beyond what is provided in the REST API, e.g., background operations.
+
+## Serializing ParseObjects ##
+CodenameOne supports serialization of objects via the [Externalizable](https://www.codenameone.com/javadoc/com/codename1/io/Externalizable.html) interface. It is possible to serialize ParseObjects as well as illustrated below:
+
+```
+final ParseObject gameScore = ParseObject.create("GameScore");
+gameScore.put("score", 1337);
+gameScore.put("rating", 4.5);
+gameScore.put("playerName", "Sean Plott");
+gameScore.put("cheatMode", false);
+gameScore.save(); // Persist local changes
+
+// ObjectId can be used as serialization key since it is guaranteed to be unique
+Storage.getInstance().writeObject(gameScore.getObjectId(), gameScore.asExternalizable());
+
+// Deserialize
+ParseObject deserializedObj = ((ExternalizableParseObject) Storage.getInstance().readObject(
+     gameScore.getObjectId())).getParseObject();
+```
+
+Bear in mind that ParseObject does not directly implement the Externalizable interface (due to a name conflict on the `getObjectId()` method). So to serialize, you need to retrieve a serializable version of the ParseObject using the `parseObject.asExernalizable()` method. Similarly, when deserializing an object, call the `getParseObject()` on the `ExternalizableParseObject` retrieved from storage.
+
+Serialization is supported for all data types supported in ParseObjects: ParseFile, embedded ParseObjects, ParseGeoPoint, etc. See [ParseObjectTest](https://github.com/sidiabale/parse4cn1/blob/master/test/CN1TestApp/test/com/parse4cn1/ParseObjectTest.java) for more detailed examples.
+
+***Caveat*** 
+A ParseObject to be serialized must be 'clean', i.e., it should not have any local modifications.
 
 ## Using parse4cn1 in a Regular Java Project ##
 This library can be used in a regular Java project using the CN1 Java SE port. To do so, follow these steps:
@@ -644,7 +769,7 @@ public void setUsername(String username) {
 ```
 
 ### Registering Custom Sub-Classes ###
-Note that some operations require instantiating of the custom ParseObject class at runtime. Since CN1 does not support Java reflection, the custom class needs to be manually registered (e.g., right after initializing the parse4cn1 library) as explained in this section. 
+Note that some operations require instantiating of the custom ParseObject class at runtime. Since CN1 does not support Java reflection, the custom class needs to be manually registered (e.g., right after initializing the parse4cn1 library) as explained in this section.
 
 ```
 // Dummy custom class for illustration purposes
@@ -662,7 +787,7 @@ public class CustomParseObject extends ParseObject {
         return getString(CUSTOM_FIELD_NAME);
     }
 
-    // Suppose we want to enforce that a field's value cannot be changed, 
+    // Suppose we want to enforce that a field's value cannot be changed,
     // we can achieve that by overriding the put() method as follows:
     @Override
     public void put(String key, Object value) {       
