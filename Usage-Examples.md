@@ -699,7 +699,7 @@ ParseObject deserializedObj = ((ExternalizableParseObject) Storage.getInstance()
 
 Bear in mind that ParseObject does not directly implement the Externalizable interface (due to a name conflict on the `getObjectId()` method). So to serialize, you need to retrieve a serializable version of the ParseObject using the `parseObject.asExernalizable()` method. Similarly, when deserializing an object, call the `getParseObject()` on the `ExternalizableParseObject` retrieved from storage.
 
-Serialization is supported for all data types supported in ParseObjects: ParseFile, embedded ParseObjects, ParseGeoPoint, etc. See [ParseObjectTest](https://github.com/sidiabale/parse4cn1/blob/master/test/CN1TestApp/test/com/parse4cn1/ParseObjectTest.java) for more detailed examples.
+Serialization is supported for all data types supported in ParseObjects: ParseFile, embedded ParseObjects, ParseGeoPoint, ParseRelation, etc. See [ParseObjectTest](https://github.com/sidiabale/parse4cn1/blob/master/test/CN1TestApp/test/com/parse4cn1/ParseObjectTest.java) for more detailed examples.
 
 ***Caveat*** 
 A ParseObject to be serialized must be 'clean', i.e., it should not have any local modifications.
