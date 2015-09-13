@@ -1,4 +1,58 @@
-For consistency, these examples mimic those provided in the [REST API documentation](https://www.parse.com/docs/rest).
+<!-- START doctoc generated TOC please keep comment here to allow auto update -->
+<!-- DON'T EDIT THIS SECTION, INSTEAD RE-RUN doctoc TO UPDATE -->
+
+
+- [Introduction](#introduction)
+- [Initialization](#initialization)
+- [Objects](#objects)
+  - [Creating Objects](#creating-objects)
+  - [Retrieving Objects](#retrieving-objects)
+    - [Fetching by Id](#fetching-by-id)
+    - [Retrieving Object Metadata](#retrieving-object-metadata)
+    - [Including Child Objects](#including-child-objects)
+  - [Updating Objects](#updating-objects)
+    - [Counters](#counters)
+    - [Arrays](#arrays)
+  - [Deleting Objects](#deleting-objects)
+    - [Deleting an Entire Object](#deleting-an-entire-object)
+    - [Deleting a Field](#deleting-a-field)
+    - [Batch Operations](#batch-operations)
+- [Users](#users)
+  - [Signing Up](#signing-up)
+  - [Logging In](#logging-in)
+  - [Logging Out](#logging-out)
+  - [Verifying Emails](#verifying-emails)
+  - [Requesting a Password Reset](#requesting-a-password-reset)
+  - [Retrieving Users](#retrieving-users)
+  - [Validating Session Tokens / Retrieving Current User](#validating-session-tokens--retrieving-current-user)
+  - [Updating Users](#updating-users)
+  - [Querying](#querying)
+  - [Deleting Users](#deleting-users)
+  - [Linking Users](#linking-users)
+  - [Security (ACLs)](#security-acls)
+- [Queries](#queries)
+  - [Basic Queries](#basic-queries)
+  - [Query Constraints](#query-constraints)
+  - [Queries on Array Values](#queries-on-array-values)
+  - [Relational Queries](#relational-queries)
+  - [Counting Objects](#counting-objects)
+  - [Compound Queries](#compound-queries)
+- [Files](#files)
+  - [Uploading Files](#uploading-files)
+  - [Associating with Objects](#associating-with-objects)
+  - [Deleting Files](#deleting-files)
+- [Cloud Code](#cloud-code)
+  - [Cloud Functions](#cloud-functions)
+  - [Background Jobs](#background-jobs)
+- [Advanced Usage](#advanced-usage)
+  - [Using parse4cn1 in a Regular Java Project](#using-parse4cn1-in-a-regular-java-project)
+  - [Creating Custom ParseObject Sub-classes](#creating-custom-parseobject-sub-classes)
+    - [Registering Custom Sub-Classes](#registering-custom-sub-classes)
+
+<!-- END doctoc generated TOC please keep comment here to allow auto update -->
+
+# Introduction #
+This page illustrates how to use parse4cn1. For consistency, these examples mimic those provided in the [REST API documentation](https://www.parse.com/docs/rest) whenever possible.
 
 * * *
 # Initialization #
