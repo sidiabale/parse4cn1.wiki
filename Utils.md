@@ -16,4 +16,4 @@ At the time of writing Github does not directly support TOC generation. An easy 
 
 1. Install npm (see section 'installing npm' on [this page](https://www.npmjs.com/))
 1. Follow the instructions on [doctoc wiki](https://github.com/thlorenz/doctoc) to install doctoc
-1. Update the TOC on all .md files, e.g. by running `doctoc . --notitle` in the root directory
+1. Update the TOC on all .md files, e.g. by running `doctoc /path/to/file/or/root/directory --notitle`. The `--notitle` flag is optional and removes unnecessary TOC header and link to doctoc.
