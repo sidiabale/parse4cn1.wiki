@@ -1,4 +1,4 @@
-This page contains handy tools, utilities, tips and tricks, etc.
+This page describes how to set up push notifications for Android in a CodenameOne app using push services provided by Parse.
 
 <!-- START doctoc generated TOC please keep comment here to allow auto update -->
 <!-- DON'T EDIT THIS SECTION, INSTEAD RE-RUN doctoc TO UPDATE -->
