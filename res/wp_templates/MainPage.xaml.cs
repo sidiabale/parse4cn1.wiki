@@ -10,15 +10,21 @@ using Microsoft.Phone.Shell;
 using Main.Resources;
 using System.Windows.Shapes;
 using System.Windows.Media;
-using Parse;
+// [parse4cn1] begin
+// Install the Parse and JSON.Net packages via NuGet. Make sure you have the 
+// latest version of NuGet, cf. https://parse.com/questions/windows-phone-8-nuget-package-error
+using Parse; 
+using Newtonsoft.Json;
+// [parse4cn1] end;
+
 
 namespace Main
 {
     public partial class MainPage : PhoneApplicationPage
     {
-    public static String BUILD_KEY = "8f68964e-ae41-4d85-a828-ce6b1db33429";
-    public static String PACKAGE_NAME = "com.parse4cn1.TestApp";
-    public static String BUILT_BY_USER = "sidiabale@gmail.com";
+    public static String BUILD_KEY = "dcd419e6-8be5-425b-838e-de03151a1bb7";
+    public static String PACKAGE_NAME = "your.package.name";
+    public static String BUILT_BY_USER = "youremail@service.com";
     public static String APP_NAME = "Main";
     public static String APP_VERSION = "1.0";
         private Main instance;
@@ -34,8 +40,9 @@ namespace Main
                 // and step 10 here https://msdn.microsoft.com/en-us/library/windows/apps/hh202967(v=vs.105).aspx
                 // If the app is in the background or not running 
                 // at all, a toast message is added to the status bar.
-                // If the above does not hold, detecting app state and calling the proper handler is
-                // also quite straightforward
+                // If the above does not hold, detecting app state and calling the proper handler should
+                // also be quite straightforward.
+                // For app lifecycle and event see: https://msdn.microsoft.com/en-us/library/windows/apps/ff817008(v=vs.105).aspx
                 var strPayload = args.StringPayload;
 
                 if (!com.parse4cn1.ParsePush.handlePushReceivedForeground(global::com.codename1.impl.SilverlightImplementation.toJava(strPayload)))
@@ -117,15 +124,12 @@ namespace Main
         // [parse4cn1] begin
         protected override void OnNavigatedTo(NavigationEventArgs e)
         {
-            var json = ParsePush.PushJson(e);
-            if (json != null && json.Count != 0)
+            var jsonData = ParsePush.PushJson(e);
+            if (jsonData != null && jsonData.Count != 0)
             {
-                var result = string.Join(", ", json.Select(m => m.Key + ":" + m.Value).ToArray());
-                MessageBox.Show(result, "App opened via push", MessageBoxButton.OK);
-
-                // TODO instead of message box convert dictionary to json string and notify app
-                // Unfortunately all Parse utility methods are made internal so I can use them :(
-                //var jsonStr = new ParsePushNotificationEventArgs(json).StringPayload;
+                string jsonStr = JsonConvert.SerializeObject(jsonData);
+                com.parse4cn1.ParsePush.handlePushOpen(global::com.codename1.impl.SilverlightImplementation.toJava(jsonStr), 
+                    false /* From experiments, app is still entering foreground so we cache the messages */);
             }
         }
         // [parse4cn1] end

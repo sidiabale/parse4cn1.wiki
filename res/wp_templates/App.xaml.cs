@@ -7,12 +7,10 @@ using System.Windows.Navigation;
 using Microsoft.Phone.Controls;
 using Microsoft.Phone.Shell;
 using Main.Resources;
-using Parse; /* [parse4cn1] Make sure you've already added Parse dlls present in the /res directory to your project dependendies
-                You can do that via the Solution Explorer panel by:
-                - Expanding your project solution
-                - Right-clicking on References >> Add Reference >> Browse >> <your_res_directory>
-                - Selecting Parse.dll and ParsePhone.dll
-             */
+using Parse; /* [parse4cn1] 
+              * Install the Parse package via NuGet. Make sure you have the 
+              * latest version of NuGet, cf. https://parse.com/questions/windows-phone-8-nuget-package-error
+              */
 using com.parse4cn1.nativeinterface;
 
 namespace Main{
@@ -32,7 +30,7 @@ namespace Main{
             // e.g. by polling.
             try
             {
-                ParseClient.Initialize("j1KMuH9otZlHcPncU9dZ1JFH7cXL8K5XUiQQ9ot8", "h136fUSXGEWG3hetyIieUf1KyCLMZpbLzHW1thVV");
+                ParseClient.Initialize("<your parse app id>", "<your parse .NET key NOT client or REST api key!>");
                 this.Startup += async (sender, args) => {
                     var installation = ParseInstallation.CurrentInstallation;
                     await installation.SaveAsync();
