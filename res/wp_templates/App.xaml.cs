@@ -32,6 +32,10 @@ namespace Main{
             {
                 ParseClient.Initialize("<your parse app id>", "<your parse .NET key NOT client or REST api key!>");
                 this.Startup += async (sender, args) => {
+                    // Track both regular and push app opens
+                    ParseAnalytics.TrackAppOpenedAsync(RootFrame);
+                    
+                    // Create and/or save installation
                     var installation = ParseInstallation.CurrentInstallation;
                     await installation.SaveAsync();
                     com.parse4cn1.ParseInstallation.setInstallationId(global::com.codename1.impl.SilverlightImplementation.toJava(ParseInstallation.CurrentInstallation.InstallationId.ToString()));
