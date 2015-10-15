@@ -35,9 +35,13 @@ namespace Main{
                     // Track both regular and push app opens
                     ParseAnalytics.TrackAppOpenedAsync(RootFrame);
                     
-                    // Create and/or save installation
+                    // Create and/or save an installation. A Parse installation identifies
+					// an installation of your app on a given Windows Phone device.
                     var installation = ParseInstallation.CurrentInstallation;
                     await installation.SaveAsync();
+					
+					// Notify parse4cn1 of your installation. This is necessary since CN1 native code is not 
+					// yet supported on Windows Phone so the app cannot request for the InstallationId when it needs it.
                     com.parse4cn1.ParseInstallation.setInstallationId(global::com.codename1.impl.SilverlightImplementation.toJava(ParseInstallation.CurrentInstallation.InstallationId.ToString()));
                 };
             }

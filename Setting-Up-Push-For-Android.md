@@ -6,7 +6,18 @@ This page describes how to set up push notifications for Android in a CodenameOn
 <!-- DON'T EDIT THIS SECTION, INSTEAD RE-RUN doctoc TO UPDATE -->
 
 
-- [Generating / Updating TOCs](#generating--updating-tocs)
+- [Setting up Push for Android](#setting-up-push-for-android)
+  - [Initialize the Parse SDK](#initialize-the-parse-sdk)
+    - [Create an Application class](#create-an-application-class)
+      - [Case 1: No existing application class](#case-1-no-existing-application-class)
+      - [Case 2: Extending an existing application class](#case-2-extending-an-existing-application-class)
+    - [Specify your Application class in the AndroidManifest.xml](#specify-your-application-class-in-the-androidmanifestxml)
+  - [Set up push notifications](#set-up-push-notifications)
+    - [Create a PushBroadcastReceiver (optional but strongly recommended)](#create-a-pushbroadcastreceiver-optional-but-strongly-recommended)
+    - [Set up the Push service](#set-up-the-push-service)
+    - [Set the required permissions](#set-the-required-permissions)
+  - [Compile and run](#compile-and-run)
+  - [Useful links](#useful-links)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
 
@@ -120,7 +131,7 @@ Add the following permissions required for Parse push to the AndroidManifest.xml
     <uses-permission android:name="your.app.package.name.permission.C2D_MESSAGE" />
 
 ## Compile and run
-You're done. Compile your app, deploy to a (real) device, [send a push notification](https://parse.com/docs/android/guide#push-notifications-sending-pushes) and you should receive it on your device. If not:
+You're done. Compile your app, deploy to a (real) device, send a push notification via the [Parse REST API](https://parse.com/docs/android/guide#push-notifications-sending-pushes) or [using parse4cn1][TODO: Add link] and you should receive it on your device. If not:
 
   * Review the steps above for possible mistakes
   * Compare your implementation with that in the [parse4cn1 test app](https://github.com/sidiabale/parse4cn1/tree/master/test/CN1TestApp) (maybe also try compiling and deploying that app which features sending and receiving push notifications)
@@ -133,6 +144,7 @@ You're done. Compile your app, deploy to a (real) device, [send a push notificat
    * Tutorial: https://parse.com/tutorials/android-push-notifications
    * Android guide: https://parse.com/docs/android/guide#push-notifications
    * Sample code (demo apps): https://github.com/ParsePlatform/PushTutorial
+   * SDK source code on github: https://github.com/ParsePlatform/Parse-SDK-Android
  * Relevant FAQ:
    * https://www.parse.com/questions/push-notification-in-android-while-app-closed
    * https://www.parse.com/questions/problem-with-push-notification-where-android-apps-force-stop

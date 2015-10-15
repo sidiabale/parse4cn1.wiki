@@ -4,120 +4,43 @@ This page describes how to set up push notifications for Windows Phone in a Code
 <!-- DON'T EDIT THIS SECTION, INSTEAD RE-RUN doctoc TO UPDATE -->
 
 
-- [Generating / Updating TOCs](#generating--updating-tocs)
+- [Setting up Push for Windows Phone](#setting-up-push-for-windows-phone)
+  - [Add the Dependencies](#add-the-dependencies)
+  - [Integrate the Windows Phone Templates in Your Project](#integrate-the-windows-phone-templates-in-your-project)
+  - [Compile and run](#compile-and-run)
+  - [Useful links](#useful-links)
+  - [Troubleshooting](#troubleshooting)
+    - [1. Unable to install dependencies via NuGet](#1-unable-to-install-dependencies-via-nuget)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
 
-TODO: Update
 
-# Setting up Push for Android 
+# Setting up Push for Windows Phone
 
-Setting up Push notifications via Parse for Android is quite straightforward. parse4cn1 already includes the Parse Android native SDK so all that needs to be done is to configure **your cn1 app** so that it can use this SDK. This is achieved using cn1 build hints.
+Setting up Push notifications via Parse for Windows Phone requires directly making changes to your app's C# sources in Visual Studio. As such, you need to have a CN1 [subscription](https://www.codenameone.com/pricing.html) that allows you to include sources in your build. 
 
-## Initialize the Parse SDK
+> Notes:
+> 1. At the time of writing, Parse currently only supports toast notifications as stated [here](https://parse.com/docs/dotnet/guide#push-notifications-push-on-windows-phone-8).
 
-The Parse SDK must be initialized. This must occur in an Android [Application](http://developer.android.com/reference/android/app/Application.html) context (not in an activity context). 
+## Add the Dependencies
 
-> Note: If initialization is done in an activity instead of in the Application class, Push notifications will only be received when the application is running as explained in the answers in [[1]](https://www.parse.com/questions/push-notification-in-android-while-app-closed), [[2]](https://parse.com/questions/cannot-send-push-to-android-after-app-is-closed-until-screen-unlock).
+Install the Parse package and JSON.Net via NuGet. 
 
-### Create an Application class
-There are two options for getting up and running with an application class.
+> Make sure you have the latest version of NuGet, cf. https://parse.com/questions/windows-phone-8-nuget-package-error
 
-#### Case 1: No existing application class
-By default, CN1 Android apps don't have an application class so this would be the best option for you if you've not created an application class yourself. Basically, you'd start with the template `CN1AndroidApplication` class present in the parse4cn1 test app project and customize it as needed.
+**Steps**
 
-* In your cn1 app, go to the `/native/android` directory 
-* Create a sub-directory path for `/com/parse4cn1/nativeinterface` if one does not exist
-* Copy file [CN1AndroidApplication.java](https://github.com/sidiabale/parse4cn1/blob/master/test/CN1TestApp/native/android/com/parse4cn1/nativeinterface/CN1AndroidApplication.java) from the parse4cn1 test app project into that directory
-* Open the file and use your own Parse app credentials (ApplicationId and ClientKey) in the `Parse.initialize()` method call in the `onCreate()` method (search for 'TODO' to be sure you've updated everything)
-* Feel free to customize the class to meet your needs
+* After successfully building your CN1 Windows Phone app, download and unzip your source code to a directory of choice. Open the project in Visual Studio.
 
-#### Case 2: Extending an existing application class
-It could be that you already have an application class for other purposes. In that case, all you need to do is to merge the contents of file [CN1AndroidApplication.java](https://github.com/sidiabale/parse4cn1/blob/master/test/CN1TestApp/native/android/com/parse4cn1/nativeinterface/CN1AndroidApplication.java) from the parse4cn1 test app project into your existing application class. Of course, you can skip parts that are not relevant to you, e.g., because you have your own implementation (such as tracking of application state). 
+![Steps for installing the official Parse windows phone SDK](https://github.com/sidiabale/parse4cn1/wiki/res/Install-Parse-WP.png)
 
+* (1) Right-click on your project (1) and (2) select 'Manage NuGet packages...'
+* (3) Search for 'Parse', (4) select the official Parse SDK for Windows Phone and (5) install.
+* Repeat the above steps for JSON.Net
 
-### Specify your Application class in the AndroidManifest.xml
-Android needs to know about your custom application class. This can be realized using the `android.xapplication_attr` cn1 build hint with value `android:name="your.app.package.name.ApplicationClassName"` where ApplicationClassName is the name of the Application class you created in the previous step. 
+## Integrate the Windows Phone Templates in Your Project
 
-* If you used option 1 above, it will be `android:name="com.parse4cn1.nativeinterface.CN1AndroidApplication"`.
-* If you used option 2 above, `your.app.package.name` is the same as the package declaration at the top of your Android application java file.
-
-
-## Set up push notifications
-
-For push notifications to work, a push service, broadcast receivers and certain permissions are needed as explained in the [Parse Android Quick Start](https://parse.com/apps/quickstart#parse_push/android/native/existing). These are already provided by the Parse SDK and/or parse4cn1 and only need to be specified in your cn1 app's AndroidManifest.xml via cn1 build hints
-
-### Create a PushBroadcastReceiver (optional but strongly recommended) 
-
-The Parse SDK includes a ParsePushBroadcastReceiver whose source code is avaiable on github [here](https://github.com/ParsePlatform/Parse-SDK-Android/blob/master/Parse/src/main/java/com/parse/ParsePushBroadcastReceiver.java). If that meets your needs then you should skip this step.
-
-However, if you want interaction between the native push and your app, you'd definitely need more. The parse4cn1 test app project includes an implementation that is illustrates how this can be done. Check it out in [CN1ParsePushBroadcastReceiver.java](https://github.com/sidiabale/parse4cn1/blob/feature/push/test/CN1TestApp/native/android/com/parse/CN1ParsePushBroadcastReceiver.java). This implementation realizes the reference implementation described on the [wiki](https://github.com/sidiabale/parse4cn1/wiki/Push-Notifications-Reference-Implementation). The choice is yours on what BroadcastReceiver to use and ultimately depends on your needs.
-
-If you choose to use 'CN1ParsePushBroadcastReceiver', here's how you can quickly integrate it into your app.
-
-* In your cn1 app, go to the `/native/android` directory 
-* Create a sub-directory path for `/com/parse` if one does not exist
-* Copy `CN1ParsePushBroadcastReceiver.java` from the parse4cn1 test app project into that directory
-* Feel free to customize the class to meet your needs
-
-### Set up the Push service
-
-Register the push service and broadcast receivers by adding the following to the `android.xapplication` build hint
-
-    <service android:name="com.parse.PushService" />
-    
-    <receiver android:name="com.parse.ParseBroadcastReceiver">
-      <intent-filter>
-        <action android:name="android.intent.action.BOOT_COMPLETED" />
-        <action android:name="android.intent.action.USER_PRESENT" />
-      </intent-filter>
-    </receiver>
-    
-    <!--
-         IMPORTANT: Note that if you created a custom ParsePushBroadcastReceiver 
-         as described above, make sure you change the value of the android:name atrribute below to 
-         "your.app.package.name.PushBroadcastReceiverName".
-         If you used CN1ParsePushBroadcastReceiver, it would be "com.parse.CN1ParsePushBroadcastReceiver"
-	-->
-    <receiver android:name="com.parse.ParsePushBroadcastReceiver"
-    android:exported="false">
-      <intent-filter>
-        <action android:name="com.parse.push.intent.RECEIVE" />
-        <action android:name="com.parse.push.intent.DELETE" />
-        <action android:name="com.parse.push.intent.OPEN" />
-      </intent-filter>
-    </receiver>
-    
-    <receiver android:name="com.parse.GcmBroadcastReceiver"
-    android:permission="com.google.android.c2dm.permission.SEND">
-      <intent-filter>
-        <action android:name="com.google.android.c2dm.intent.RECEIVE" />
-        <action android:name="com.google.android.c2dm.intent.REGISTRATION" />
-        <!--
-         IMPORTANT: Change "your.app.package.name" to match your app's package name.
-		-->
-        <category android:name="your.app.package.name" />
-      </intent-filter>
-    </receiver>
-
-### Set the required permissions
-
-Add the following permissions required for Parse push to the AndroidManifest.xml via the  `android.xpermissions` build hint
-
-    <uses-permission android:name="android.permission.INTERNET" />
-    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <uses-permission android:name="android.permission.WAKE_LOCK" />
-    <uses-permission android:name="android.permission.VIBRATE" />
-    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
-    <uses-permission android:name="android.permission.GET_ACCOUNTS" />
-    <uses-permission android:name="com.google.android.c2dm.permission.RECEIVE" />
-    <!--
-      IMPORTANT: Change "your.app.package.name" in the lines below
-      to match your app's package name.
-    -->
-    <permission android:protectionLevel="signature"
-        android:name="your.app.package.name.permission.C2D_MESSAGE" />
-    <uses-permission android:name="your.app.package.name.permission.C2D_MESSAGE" />
+You will need to make a few changes to your project's `App.xaml.cs` and `MainPage.xaml.cs`. To simply the process, we have created template files that include all the changes that you need to make. Open the [App.xaml.cs template](https://github.com/sidiabale/parse4cn1/wiki/res/wp_templates/App.xaml.cs) and [MainPage.xaml.cs template](https://github.com/sidiabale/parse4cn1/wiki/res/wp_templates/MainPage.xaml.cs) in your favorite text editor and search for "[parse4cn1]" to discover what elements you need to integrate into your project. The code should be self-explanatory
 
 ## Compile and run
 You're done. Compile your app, deploy to a (real) device, [send a push notification](https://parse.com/docs/android/guide#push-notifications-sending-pushes) and you should receive it on your device. If not:
@@ -128,11 +51,27 @@ You're done. Compile your app, deploy to a (real) device, [send a push notificat
   * Check out the links below for more details
 
 ## Useful links
- * CN1 build hints: http://www.codenameone.com/advanced-build.html
- * Official Parse Android Push notification-related resources
-   * Tutorial: https://parse.com/tutorials/android-push-notifications
-   * Android guide: https://parse.com/docs/android/guide#push-notifications
+ * Official Parse Windows Phone Push notification-related resources
+   * Setup guide: https://parse.com/apps/quickstart#parse_push/windows/existing
+   * Android guide: https://parse.com/docs/dotnet/guide#push-notifications
    * Sample code (demo apps): https://github.com/ParsePlatform/PushTutorial
- * Relevant FAQ:
-   * https://www.parse.com/questions/push-notification-in-android-while-app-closed
-   * https://www.parse.com/questions/problem-with-push-notification-where-android-apps-force-stop
+   * SDK source code on github: hhttps://github.com/ParsePlatform/Parse-SDK-dotNET
+
+<!--
+WP8 doc
+- Sending and receiving push: https://msdn.microsoft.com/en-us/library/windows/apps/hh202967(v=vs.105).aspx
+- App lifecycle and events: https://msdn.microsoft.com/en-us/library/windows/apps/ff817008(v=vs.105).aspx
+- UI widgets e.g. status bar and notifications: https://msdn.microsoft.com/en-us/library/windows/apps/hh202884(v=vs.105).aspx
+- Notification overview: https://msdn.microsoft.com/en-us/library/windows/apps/jj207004(v=vs.105).aspx
+- Message dialog: https://msdn.microsoft.com/en-us/library/windows/apps/ms598690(v=vs.105).aspx
+- WP behavior with toast notifications when app is running (not shown by default; see step 10 on how to catch) and when not: https://msdn.microsoft.com/en-us/library/windows/apps/hh202967(v=vs.105).aspx
+- Toast notification overview: https://msdn.microsoft.com/en-us/library/windows/apps/jj662938(v=vs.105).aspx and how to send: https://msdn.microsoft.com/en-us/library/windows/apps/hh202945(v=vs.105).aspx
+-->
+
+## Troubleshooting ##
+
+### 1. Unable to install dependencies via NuGet ###
+
+If you encounter an error like the following, you most likely have an outdated version of NuGet (see [[1]](https://parse.com/questions/windows-phone-8-nuget-package-error) and [[2]](http://stackoverflow.com/questions/14070138/install-package-could-not-install-package-wptoolkit-error)). Update NuGet and try again.
+
+    You are trying to install this package into a project that targets 'WindowsPhone,Version=v8.0', but the package does not contain any assembly references that are compatible with that framework. For more information, contact the package author.

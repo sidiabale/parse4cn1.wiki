@@ -13,6 +13,7 @@ using System.Windows.Media;
 // [parse4cn1] begin
 // Install the Parse and JSON.Net packages via NuGet. Make sure you have the 
 // latest version of NuGet, cf. https://parse.com/questions/windows-phone-8-nuget-package-error
+// Note: You can use another JSON library if desired.
 using Parse; 
 using Newtonsoft.Json;
 // [parse4cn1] end;
@@ -129,7 +130,7 @@ namespace Main
             {
                 string jsonStr = JsonConvert.SerializeObject(jsonData);
                 com.parse4cn1.ParsePush.handlePushOpen(global::com.codename1.impl.SilverlightImplementation.toJava(jsonStr), 
-                    false /* From experiments, app is still entering foreground so we cache the messages */);
+                    false /* From experiments, app is still transiting to the foreground so we don't consider it as being in foreground yet */);
             }
         }
         // [parse4cn1] end

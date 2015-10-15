@@ -7,7 +7,23 @@ This page describes how to set up push notifications for iOS in a CodenameOne ap
 <!-- DON'T EDIT THIS SECTION, INSTEAD RE-RUN doctoc TO UPDATE -->
 
 
-- [Generating / Updating TOCs](#generating--updating-tocs)
+- [Setting up Push for iOS](#setting-up-push-for-ios)
+  - [Backend side](#backend-side)
+    - [Generating iOS 'resources' (certificates, provisioning profiles, app ID, etc.)](#generating-ios-resources-certificates-provisioning-profiles-app-id-etc)
+      - [Generating iOS certificates manually using Parse's tutorial](#generating-ios-certificates-manually-using-parses-tutorial)
+      - [Generation (some of) the iOS certificates automatically using CN1's iOS wizard](#generation-some-of-the-ios-certificates-automatically-using-cn1s-ios-wizard)
+      - [Other options](#other-options)
+      - [Troubleshooting](#troubleshooting)
+    - [Uploading the Apple Push Notification SSL Certificates to Parse](#uploading-the-apple-push-notification-ssl-certificates-to-parse)
+  - [App side](#app-side)
+    - [Including required libraries](#including-required-libraries)
+    - [Initialize the Parse SDK](#initialize-the-parse-sdk)
+      - [Include the required headers](#include-the-required-headers)
+      - [Initialize and register for push notifications](#initialize-and-register-for-push-notifications)
+    - [Handle push notifications](#handle-push-notifications)
+  - [Compile and resign](#compile-and-resign)
+  - [Run](#run)
+  - [Useful links](#useful-links)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
 
@@ -70,13 +86,15 @@ parse4cn1 already includes them via the newly introduce build hints in cn1libs f
 
 The Parse SDK must be initialized. This needs to be done in the AppDelegate.m file via build hint injections.
 
-#### Include the Parse header
+#### Include the required headers
 
-Add build hint `ios.glAppDelegateHeader` with value `#import "Parse.h"`  to your app.
+Add build hint `ios.glAppDelegateHeader` with value `#import "Parse.h" \n #import "com_parse4cn1_nativeinterface_Utils.h"`  to your app.
+
+* The second header is a utility class that is included in parse4cn1 and contains various useful methods. See the source code ([.h](https://github.com/sidiabale/parse4cn1/blob/master/native/ios/com_parse4cn1_nativeinterface_Utils.m), [.m](https://github.com/sidiabale/parse4cn1/blob/master/native/ios/com_parse4cn1_nativeinterface_Utils.h)) and the usage in the subsequent sections. If you don't need it, skip it.
 
 #### Initialize and register for push notifications
 
-Add build hint `ios.afterFinishLaunching` with the following value (after replacing "yourParseApplicationId" and "yourClientKey" with the right values).
+Add build hint `ios.afterFinishLaunching` with the following value (after replacing "yourParseApplicationId" and "yourClientKey" with the right values) and remove the comment lines added to help you understand what's happening.
 
     [Parse setApplicationId:@"yourParseApplicationId" clientKey:@"yourClientKey"];
     
@@ -88,19 +106,62 @@ Add build hint `ios.afterFinishLaunching` with the following value (after replac
     
     [application registerUserNotificationSettings:settings];
     [application registerForRemoteNotifications];
+    
+    // Track app open as described Parse iOS guide
+    // https://parse.com/docs/ios/guide#push-notifications-tracking-pushes-and-app-opens
+    if (application.applicationState != UIApplicationStateBackground) {
+      // Track an app open here if we launch with a push, unless
+      // "content_available" was used to trigger a background push (introduced
+      // in iOS 7). In that case, we skip tracking here to avoid double
+      // counting the app-open.
+      BOOL preBackgroundPush = ![application  respondsToSelector:@selector(backgroundRefreshStatus)];
+      BOOL oldPushHandlerOnly = ![self respondsToSelector:@selector(application:didReceiveRemoteNotification:fetchCompletionHandler:)];
+      BOOL noPushPayload = ![launchOptions objectForKey:UIApplicationLaunchOptionsRemoteNotificationKey];
+      if (preBackgroundPush || oldPushHandlerOnly || noPushPayload) {
+        [PFAnalytics trackAppOpenedWithLaunchOptions:launchOptions];
+      }
   
+      // Check if app is opened via push and respond accordingly
+      NSString *msg;
+      NSDictionary *notificationPayload = launchOptions[UIApplicationLaunchOptionsRemoteNotificationKey];
+      if (notificationPayload && preBackgroundPush && oldPushHandlerOnly) {
+        // Not completely sure if the above checks are completely correct. The intention is that:
+        // In the iOS 7+ situations, we don't handle app open via push here because it will be handled in 
+        // application:didReceiveRemoteNotification:fetchCompletionHandler.
+        msg = @"didFinishLaunchingWithOptions(): App opened via remote notification. Payload=";
+        NSString *json = [com_parse4cn1_nativeinterface_Utils dictToJson:notificationPayload];
+        msg = [msg stringByAppendingString:json];
+        [com_parse4cn1_nativeinterface_Utils handleAppOpenedViaPush:notificationPayload];
+    } else {
+      msg = @"didFinishLaunchingWithOptions(): App opened normally";
+    }
+    
+    [com_parse4cn1_nativeinterface_Utils logDebugPlusStateInfo:msg]; // Debug-only. Can be removed.
+  }
+
+Basically, the code above does the following:
+
+1. Initialize the Parse SDK
+2. Register for Push
+3. Track app opens and also notify your CN1 app via parse4cn1's ParsePush class if the app is opened by clicking a push notification. The latter is delegated to the helper [utility class](https://github.com/sidiabale/parse4cn1/blob/master/native/ios/com_parse4cn1_nativeinterface_Utils.m) that takes care of things like converting the NSDictionary to a (flattened) JSON string and making sure that callbacks to your CN1 app take place when the app is in a right lifecycle state. Have a look at the utility class and the comments there for more details.
+
+> Here's a comment-free, line break-free version of the code above that you can directly add to the build hint (of course, after changing "yourParseApplicationId" and "yourClientKey" to meaningful values):
+> 
+>   [Parse setApplicationId:@"yourParseApplicationId" clientKey:@"yourClientKey"]; UIUserNotificationType userNotificationTypes = (UIUserNotificationTypeAlert | UIUserNotificationTypeBadge | UIUserNotificationTypeSound); UIUserNotificationSettings *settings = [UIUserNotificationSettings settingsForTypes:userNotificationTypes categories:nil]; [application registerUserNotificationSettings:settings]; [application registerForRemoteNotifications]; if (application.applicationState != UIApplicationStateBackground) { BOOL preBackgroundPush = ![application respondsToSelector:@selector(backgroundRefreshStatus)]; BOOL oldPushHandlerOnly = ![self respondsToSelector:@selector(application:didReceiveRemoteNotification:fetchCompletionHandler:)]; BOOL noPushPayload = ![launchOptions objectForKey:UIApplicationLaunchOptionsRemoteNotificationKey]; if (preBackgroundPush || oldPushHandlerOnly || noPushPayload) { [PFAnalytics trackAppOpenedWithLaunchOptions:launchOptions]; } NSString *msg; NSDictionary *notificationPayload = launchOptions[UIApplicationLaunchOptionsRemoteNotificationKey]; if (notificationPayload && preBackgroundPush && oldPushHandlerOnly) { msg = @"didFinishLaunchingWithOptions(): App opened via remote notification. Payload="; NSString *json = [com_parse4cn1_nativeinterface_Utils dictToJson:notificationPayload]; msg = [msg stringByAppendingString:json]; [com_parse4cn1_nativeinterface_Utils handleAppOpenedViaPush:notificationPayload]; } else{ msg = @"didFinishLaunchingWithOptions(): App opened normally"; } [com_parse4cn1_nativeinterface_Utils logDebugPlusStateInfo:msg]; }
 
 ### Handle push notifications
 
 TODO
 
 
-## Compile and run
-You're done. Compile your app, deploy to a (real) device, [send a push notification](https://parse.com/docs/ios/guide#push-notifications-sending-pushes) and you should receive it on your device. If not:
+## Compile and resign
+
+## Run
+You're done! Deploy to a (real) device, [send a push notification](https://parse.com/docs/ios/guide#push-notifications-sending-pushes) and you should receive it on your device. If not:
 
   * Review the steps above for possible mistakes
   * Compare your implementation with that in the [parse4cn1 test app](https://github.com/sidiabale/parse4cn1/tree/master/test/CN1TestApp) (maybe also try compiling and deploying that app which features sending and receiving push notifications)
-  * Debug via adb to see the device logging which might contain useful information
+  * Debug using xcode
   * Check out the links below for more details
 
 ## Useful links
