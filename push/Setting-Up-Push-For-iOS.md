@@ -291,27 +291,27 @@ There are several links online explaining how to resign an iOS app. At the time 
 
 * Unzip the .ipa. The following command would unzip the .ipa to a Payload folder in the current directory: 
 
-    unzip MyApp.ipa
+    `unzip MyApp.ipa`
 
 * Remove old resources:
 
-    rm -r "Payload/Main.app/_CodeSignature" "Payload/Main.app/CodeResources" 2> /dev/null | true
+    `rm -r "Payload/Main.app/_CodeSignature" "Payload/Main.app/CodeResources" 2> /dev/null | true`
 
 * Update the provisioning profile:
 
-    cp MyProvisioningProfile.mobileprovision "Payload/Main.app/embedded.mobileprovision"
+    `cp MyProvisioningProfile.mobileprovision "Payload/Main.app/embedded.mobileprovision"`
 
 * Resign using the `Entitlements.plist` file you create above and your identity, e.g. "iPhone Developer <_firstname_> <_lastname_> (see codesign command [documentation](https://developer.apple.com/library/mac/documentation/Darwin/Reference/ManPages/man1/codesign.1.html) for more info on signing identities)
 
-    codesign -f -s "<_Your Identity_>" --resource-rules "Payload/Main.app/ResourceRules.plist" --entitlements Entitlements.plist "Payload/Main.app"
+    `codesign -f -s "<_Your Identity_>" --resource-rules "Payload/Main.app/ResourceRules.plist" --entitlements Entitlements.plist "Payload/Main.app"`
 
 * Zip your application:
 
-    zip -qr NewName.ipa Payload
+    `zip -qr NewName.ipa Payload`
 
 * (Optional) Clean up:
 
-    rm -r Payload
+    `rm -r Payload`
 
 > _Tip:_ You probably can find a script online that automates this process or write one for yourself if you like.
 
