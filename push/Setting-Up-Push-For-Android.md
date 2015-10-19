@@ -131,10 +131,10 @@ Add the following permissions required for Parse push to the AndroidManifest.xml
     <uses-permission android:name="your.app.package.name.permission.C2D_MESSAGE" />
 
 ## Compile and run
-You're done. Compile your app, deploy to a (real) device, send a push notification via the [Parse REST API](https://parse.com/docs/android/guide#push-notifications-sending-pushes) or [using parse4cn1][TODO: Add link] and you should receive it on your device. If not:
+You're done. Compile your app, deploy to a (real) device, send a push notification via the Parse.com push console or using [parse4cn1](https://github.com/sidiabale/parse4cn1/wiki/Usage-Examples#sending-pushes) and you should receive it on your device. If not:
 
   * Review the steps above for possible mistakes
-  * Compare your implementation with that in the [parse4cn1 test app](https://github.com/sidiabale/parse4cn1/tree/master/test/CN1TestApp) (maybe also try compiling and deploying that app which features sending and receiving push notifications)
+  * Compare your implementation with that in the [parse4cn1 test app](https://github.com/sidiabale/parse4cn1/wiki/Push-Notifications-Reference-Implementation#the-parse4cn1-test-app) (an apk is already available for direct nstallation and testing)
   * Debug via adb to see the device logging which might contain useful information
   * Check out the links below for more details
 

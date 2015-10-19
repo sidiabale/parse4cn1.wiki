@@ -53,6 +53,13 @@
   - [Using parse4cn1 in a Regular Java Project](#using-parse4cn1-in-a-regular-java-project)
   - [Creating Custom ParseObject Sub-classes](#creating-custom-parseobject-sub-classes)
     - [Registering Custom Sub-Classes](#registering-custom-sub-classes)
+  - [Push Notifications](#push-notifications)
+    - [Installations](#installations)
+    - [Sending pushes](#sending-pushes)
+      - [Using channels](#using-channels)
+      - [Using advanced targeting](#using-advanced-targeting)
+    - [Sending options](#sending-options)
+    - [Scheduling pushes](#scheduling-pushes)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
 
@@ -817,3 +824,16 @@ ParseRegistry.registerParseFactory(CustomParseObject.CLASS_NAME, new Parse.IPars
     }
 });
 ```
+
+
+## Push Notifications ##
+ 
+### Installations ###
+ 
+### Sending pushes ###
+ 
+#### Using channels ####
+#### Using advanced targeting ####
+
+### Sending options ###
+### Scheduling pushes ###

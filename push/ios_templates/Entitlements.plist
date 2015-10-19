@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+   <dict>
+      <!-- TODO: Copy contents from the <dict> node in the .mobileprovision file that you used for the iOS build here. It should be directly under the under <key>Entitlements</key> node -->
+    </dict>
+</plist>

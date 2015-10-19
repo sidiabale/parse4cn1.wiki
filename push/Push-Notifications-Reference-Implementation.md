@@ -7,6 +7,7 @@ Parse simplifies the process of configuring push notifications while giving app 
 - [Reference Push Flow Diagram](#reference-push-flow-diagram)
 - [Reference Implementation](#reference-implementation)
   - [A note on 'secret' push messages](#a-note-on-secret-push-messages)
+- [The Parse4CN1 test app](#the-parse4cn1-test-app)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
 
@@ -28,3 +29,4 @@ TODO: Document content-available on iOS and messages with no title/alert on Andr
 
 
 
+# The Parse4CN1 test app

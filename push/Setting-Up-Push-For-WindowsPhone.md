@@ -34,7 +34,7 @@ Install the Parse package and JSON.Net via NuGet.
 
 ![Steps for installing the official Parse windows phone SDK](https://github.com/sidiabale/parse4cn1/wiki/res/Install-Parse-WP.png)
 
-* (1) Right-click on your project (1) and (2) select 'Manage NuGet packages...'
+* (1) Right-click on your project and (2) select 'Manage NuGet packages...'
 * (3) Search for 'Parse', (4) select the official Parse SDK for Windows Phone and (5) install.
 * Repeat the above steps for JSON.Net
 
@@ -43,10 +43,10 @@ Install the Parse package and JSON.Net via NuGet.
 You will need to make a few changes to your project's `App.xaml.cs` and `MainPage.xaml.cs`. To simply the process, we have created template files that include all the changes that you need to make. Open the [App.xaml.cs template](https://github.com/sidiabale/parse4cn1/wiki/res/wp_templates/App.xaml.cs) and [MainPage.xaml.cs template](https://github.com/sidiabale/parse4cn1/wiki/res/wp_templates/MainPage.xaml.cs) in your favorite text editor and search for "[parse4cn1]" to discover what elements you need to integrate into your project. The code should be self-explanatory
 
 ## Compile and run
-You're done. Compile your app, deploy to a (real) device, [send a push notification](https://parse.com/docs/android/guide#push-notifications-sending-pushes) and you should receive it on your device. If not:
+You're done. Compile your app, deploy to a (real) device, send a push notification via the Parse.com push console or using [parse4cn1](https://github.com/sidiabale/parse4cn1/wiki/Usage-Examples#sending-pushes) and you should receive it on your device. If not:
 
   * Review the steps above for possible mistakes
-  * Compare your implementation with that in the [parse4cn1 test app](https://github.com/sidiabale/parse4cn1/tree/master/test/CN1TestApp) (maybe also try compiling and deploying that app which features sending and receiving push notifications)
+  * Compare your implementation with that in the [parse4cn1 test app](https://github.com/sidiabale/parse4cn1/wiki/Push-Notifications-Reference-Implementation#the-parse4cn1-test-app) (a .xap is already available for direct installation and testing)
   * Debug via adb to see the device logging which might contain useful information
   * Check out the links below for more details
 
@@ -75,3 +75,8 @@ WP8 doc
 If you encounter an error like the following, you most likely have an outdated version of NuGet (see [[1]](https://parse.com/questions/windows-phone-8-nuget-package-error) and [[2]](http://stackoverflow.com/questions/14070138/install-package-could-not-install-package-wptoolkit-error)). Update NuGet and try again.
 
     You are trying to install this package into a project that targets 'WindowsPhone,Version=v8.0', but the package does not contain any assembly references that are compatible with that framework. For more information, contact the package author.
+
+<!--
+2. {"code":135,"error":"at least one ID field (installationId,deviceToken) must be specified in this operation"}
+Not sure what exactly caused it but it appears to be fixed now by explicitly including certain fields (even though they already exist) when subscribing to channels in [ParseInstallation](http://sidiabale.github.io/parse4cn1/javadoc/com/parse4cn1/ParseInstallation.html#subscribeToChannels-java.util.List-).
+-->
