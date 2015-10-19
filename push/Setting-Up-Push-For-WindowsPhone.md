@@ -40,7 +40,7 @@ Install the Parse package and JSON.Net via NuGet.
 
 ## Integrate the Windows Phone Templates in Your Project
 
-You will need to make a few changes to your project's `App.xaml.cs` and `MainPage.xaml.cs`. To simply the process, we have created template files that include all the changes that you need to make. Open the [App.xaml.cs template](https://github.com/sidiabale/parse4cn1/wiki/res/wp_templates/App.xaml.cs) and [MainPage.xaml.cs template](https://github.com/sidiabale/parse4cn1/wiki/res/wp_templates/MainPage.xaml.cs) in your favorite text editor and search for "[parse4cn1]" to discover what elements you need to integrate into your project. The code should be self-explanatory
+You will need to make a few changes to your project's `App.xaml.cs` and `MainPage.xaml.cs`. To simply the process, we have created template files that include all the changes that you need to make. Open the [App.xaml.cs template](https://github.com/sidiabale/parse4cn1/wiki/push/wp_templates/App.xaml.cs) and [MainPage.xaml.cs template](https://github.com/sidiabale/parse4cn1/wiki/push/wp_templates/MainPage.xaml.cs) in your favorite text editor and search for "[parse4cn1]" to discover what elements you need to integrate into your project. The code should be self-explanatory
 
 ## Compile and run
 You're done. Compile your app, deploy to a (real) device, send a push notification via the Parse.com push console or using [parse4cn1](https://github.com/sidiabale/parse4cn1/wiki/Usage-Examples#sending-pushes) and you should receive it on your device. If not:
