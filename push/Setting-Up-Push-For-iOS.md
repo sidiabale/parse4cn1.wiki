@@ -272,7 +272,7 @@ You'll need the following resources:
 * An Entitlements file which you need to create as explained shortly
 * The .mobileprovisioning file that you used during the build (cf. Resource 4 [above](#generating-ios-resources-certificates-provisioning-profiles-app-id-etc))
 
-#### 1. Create an Entitlements file
+#### 1. Creating an Entitlements file
 
 Create a text file `Entitlements.plist`. It is an XML file has the following structure:
 
@@ -286,7 +286,7 @@ Create a text file `Entitlements.plist`. It is an XML file has the following str
 
 The `<dict>...</dict>` should contain information from the same .mobileprovision file that you used to build the app. More specifically, search for `<key>Entitlements</key>` in your .mobileprovisioning file and copy the contents of the`<dict>...</dict>` block that immediately follows it into your `Entitlements.plist` file. For your convenience, an Entitlements.plist template as illustrated above is available [here](https://github.com/sidiabale/parse4cn1/wiki/push/ios_templates/Entitlements.plist) for you to download.
 
-#### 2. Resign the app
+#### 2. Resigning
 There are several links online explaining how to resign an iOS app. At the time of writing, the following works (in a command shell on a Mac)
 
 * Unzip the .ipa. The following command would unzip the .ipa to a Payload folder in the current directory: 
@@ -332,7 +332,7 @@ The steps are roughly:
 * It's important that you access your install page over **https** not http otherwise you might face installation problems
 
 
-## Run
+## Running
 You're done! Compile your app, deploy to a (real) device, send a push notification via the Parse.com push console or using [parse4cn1](https://github.com/sidiabale/parse4cn1/wiki/Usage-Examples#sending-pushes) and you should receive it on your device. If not:
 
   * Review the steps above for possible mistakes
