@@ -827,8 +827,71 @@ ParseRegistry.registerParseFactory(CustomParseObject.CLASS_NAME, new Parse.IPars
 
 
 ## Push Notifications ##
+
+Push Notifications are a great way to keep your users engaged and informed about your app. In order to use push notifications in Parse4CN1, you first need to set up your app for push as explained [here](https://github.com/sidiabale/parse4cn1/wiki/Push-Notifications-Overview#what-next).
  
 ### Installations ###
+
+An installation object represents an instance of your app on a specific device. It is integral in the Parse push notification service.
+
+#### Creating and Retrieving an Installation
+As explained in the parse4cn1 push notification [overview](https://github.com/sidiabale/parse4cn1/wiki/Push-Notifications-Overview), creating of installations is delegated to the Parse native SDKs that are integrated in parse4cn1.
+
+On Android and iOS, an installation is automatically created if one does not already exist when the following method is called.
+
+```
+// On Android and iOS, this automatically creates a new installation 
+// if one does not already exists and saves it to the Parse backend 
+ParseInstallation currentInstallation = ParseInstallation.getCurrentInstallation();
+```
+
+On Windows Phone, the installation must be created and its installation ID forwarded to the `ParseInstallation` class via `ParseInstallation.setInstallationId()` as explained in the setup [guide](https://github.com/sidiabale/parse4cn1/wiki/Setting-Up-Push-For-WindowsPhone#a-note-on-parseinstallation-initialization). Once created, the above call will retrieve the installation.
+
+#### Updating an Installation
+
+Most ParseInstallation fields are read-only. Arguably, the only field that is of interest w.r.t. updating an installation is the channels to which it is subscribed. `ParseInstallation` exposes methods for managing channels as illustrated below:
+
+```
+// Retrieve all currently subscribed channels
+List<String> channels = currentInstallation.getSubscribedChannels();
+
+// Subscribe to a channel
+currentInstallation.subscribeToChannel(""); //"" is the de-facto broadcast channel
+
+// Subscribe to multiple channels at once 
+currentInstallation.subscribeToChannels(Arrays.asList("foo", "bar"));
+
+// Unsubscribe from channel
+currentInstallation.unsubscribeFromChannel("");
+
+// Unsubscribe from multiple channels
+currentInstallation.unsubscribeFromChannel(Arrays.asList("foo", "bar"));
+
+// Unsubscribe from all channels
+currentInstallation.unsubscribeFromAllChannels();
+```
+
+##### Badging
+
+On iOS, it is possible to set the app badge icon. This can be useful, for example, to update the app badge after a push notification is opened. 
+
+> On other platforms, the badge can still be set since it's just another field in a Parse object. However, it will not have the desired effect of app icon badging.
+
+```
+// Set the app badge (useful only on iOS)
+currentInstallation.setBadge(5); // Use 0 to clear badge
+
+// Decrement badge e.g. on push open on iOS
+currentInstallation.setBadge(Math.max(0, currentInstallation.getBadge() - 1));
+```
+
+### Other operations on a ParseInstallation
+
+A `ParseInstallation` is simply a sub-class of a `ParseObject` so it can contain arbitrary user-defined fields provided the names do not conflict with those of pre-defined fields.  The pre-defined fields are listed in the REST API [documentation](https://parse.com/docs/rest/guide#push-notifications-installations).
+
+Moreover, the `ParseInstallation` class can be queried just like any other `ParseObject` (sub-)class. See the section on [querying](#queries) for more details.
+
+Since deletion of a ParseInstallation requires the `X-Parse-Master-Key` header which, by design, is not exposed via parse4cn1 for security reasons, it is impossible to delete a `ParseInstallation` via parse4cn1. Instead, the Parse.com dashboard should be used.
  
 ### Sending pushes ###
  
@@ -837,3 +900,5 @@ ParseRegistry.registerParseFactory(CustomParseObject.CLASS_NAME, new Parse.IPars
 
 ### Sending options ###
 ### Scheduling pushes ###
+
+### Receiving pushes

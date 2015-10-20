@@ -51,7 +51,9 @@ Although the above resources are very helpful, there are still some details you 
 
 ## Architecture
 
-Parse4CN1 harnesses the infrastructure provided by Parse to integrate push services into CodenameOne apps. parse4cn1 attempts to do as much as possible in a cross-platform manner. However, for push notifications, it is impossible to do everything in a cross-platform fashion.  As such, parse4cn1 has been extended with Parse native SDK integration. The following figure gives an overview of the push notification architecture in parse4cn1.
+Parse4CN1 harnesses the infrastructure provided by Parse to integrate push services into CodenameOne apps. Parse4CN1 attempts to do as much as possible in a cross-platform manner. However, for push notifications, it is impossible to do everything in a cross-platform fashion.  As such, parse4cn1 has been extended with Parse native SDK integration. The following figure gives an overview of the push notification architecture in parse4cn1.
+
+> Note that the `/native/<platform>` folders contain instructions on how to update the corresponding Parse SDK if ever needed.
 
 ![parse4cn1 push notification architecture](https://github.com/sidiabale/parse4cn1/wiki/res/Push-Notification-Overview.png)
 
