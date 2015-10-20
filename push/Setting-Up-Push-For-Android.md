@@ -29,7 +29,7 @@ Setting up Push notifications via Parse for Android is quite straightforward. pa
 
 The Parse SDK must be initialized. This must occur in an Android [Application](http://developer.android.com/reference/android/app/Application.html) context (not in an activity context). 
 
-> Note: If initialization is done in an activity instead of in the Application class, Push notifications will only be received when the application is running as explained in the answers in [[1]](https://www.parse.com/questions/push-notification-in-android-while-app-closed), [[2]](https://parse.com/questions/cannot-send-push-to-android-after-app-is-closed-until-screen-unlock).
+> Note: If initialization is done in an activity instead of in the Application class, Push notifications will only be received when the application is running as explained in the answers in [(1)](https://www.parse.com/questions/push-notification-in-android-while-app-closed), [(2)](https://parse.com/questions/cannot-send-push-to-android-after-app-is-closed-until-screen-unlock).
 
 ### Create an Application class
 There are two options for getting up and running with an application class.
