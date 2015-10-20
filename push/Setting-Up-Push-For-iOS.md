@@ -26,10 +26,10 @@ This page describes how to set up push notifications for iOS in a CodenameOne ap
       - [(Optional) Enabling remote notifications background mode](#optional-enabling-remote-notifications-background-mode)
   - [Compiling](#compiling)
     - [Resigning your app](#resigning-your-app)
-      - [1. Create an Entitlements file](#1-create-an-entitlements-file)
-      - [2. Resign the app](#2-resign-the-app)
+      - [1. Creating an Entitlements file](#1-creating-an-entitlements-file)
+      - [2. Resigning](#2-resigning)
       - [3. On the air deployment via Parse hosting](#3-on-the-air-deployment-via-parse-hosting)
-  - [Run](#run)
+  - [Running](#running)
   - [Useful links](#useful-links)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->

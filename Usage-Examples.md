@@ -55,11 +55,16 @@
     - [Registering Custom Sub-Classes](#registering-custom-sub-classes)
   - [Push Notifications](#push-notifications)
     - [Installations](#installations)
-    - [Sending pushes](#sending-pushes)
-      - [Using channels](#using-channels)
-      - [Using advanced targeting](#using-advanced-targeting)
-    - [Sending options](#sending-options)
-    - [Scheduling pushes](#scheduling-pushes)
+      - [Creating and Retrieving an Installation](#creating-and-retrieving-an-installation)
+      - [Updating an Installation](#updating-an-installation)
+        - [Badging](#badging)
+    - [Other Operations on a ParseInstallation](#other-operations-on-a-parseinstallation)
+    - [Sending Pushes](#sending-pushes)
+      - [Using Channels](#using-channels)
+      - [Using Advanced Targeting](#using-advanced-targeting)
+    - [Sending Options](#sending-options)
+    - [Scheduling Pushes](#scheduling-pushes)
+    - [Receiving Pushes](#receiving-pushes)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
 
@@ -885,13 +890,13 @@ currentInstallation.setBadge(5); // Use 0 to clear badge
 currentInstallation.setBadge(Math.max(0, currentInstallation.getBadge() - 1));
 ```
 
-### Other operations on a ParseInstallation
+### Other Operations on a ParseInstallation
 
 A `ParseInstallation` is simply a sub-class of a `ParseObject` so it can contain arbitrary user-defined fields provided the names do not conflict with those of pre-defined fields.  The pre-defined fields are listed in the REST API [documentation](https://parse.com/docs/rest/guide#push-notifications-installations).
 
 Moreover, the `ParseInstallation` class can be queried just like any other `ParseObject` (sub-)class. See the section on [querying](#queries) for more details. For example, the following code can be used to query for a `ParseInstallation` with a given `installationId`:
 
-````
+```
 final ParseQuery<ParseInstallation> query 
     = ParseInstallation.getQuery().whereEqualTo("installationId", installationId);
 final List<ParseInstallation> results = query.find();
@@ -909,12 +914,93 @@ if (results.size() == 1) {
 
 Since deletion of a ParseInstallation requires the `X-Parse-Master-Key` header which, by design, is not exposed via parse4cn1 for security reasons, it is impossible to delete a `ParseInstallation` via parse4cn1. Instead, the Parse.com dashboard should be used.
  
-### Sending pushes ###
+### Sending Pushes ###
+
+Push notifications can be sent from the Parse.com dashboard. This is the recommended approach from a security perspective. However, it is allowed (though not recommeded in production apps) to send push notifications from your app.  Moreover, note that sending of push notifications will work even if the app is not configured for _receiving_ push notifications because sending of push notifications in parse4cn1 is done via the REST API and not via the native Parse SDKs.
+
+> **Important:** The setting `Client push enabled?` must be enabled via the Parse app dashboard (under `Settings >> Push`) in order to send push notifications via parse4cn1.
  
-#### Using channels ####
-#### Using advanced targeting ####
+#### Using Channels ####
+The simplest way to send push notifications is using channels. Installations of your app can subscribe to any channels of interest via the `ParseInstallation` class as illustrated above.  For example, the following code sends a message to all subscribers of the "Test" channel:
 
-### Sending options ###
-### Scheduling pushes ###
+```
+final ParsePush parsePush = ParsePush.create();
+parsePush.setMessage("Parse + CN1 rocks!!!");
+parsePush.setChannel("Test");
+parsePush.send();
 
-### Receiving pushes
+```
+
+#### Using Advanced Targeting ####
+
+It is also possible to send more targeted push messages using queries. For example, the following query will be sent only to devices where the user-defined `injuryReports` field has value `true`.
+
+```
+final ParsePush parsePush = ParsePush.create();
+parsePush.setMessage("Willie Hayes injured by own pop fly.");
+
+// Create a query to target a specific subset of users
+final ParseQuery<ParseInstallation> parseQuery = ParseInstallation.getQuery();
+parseQuery.whereEqualTo("injuryReports", true);
+parsePush.setQuery(parseQuery)
+parsePush.send();
+```
+
+Similarly, it's easy to use queries to target specific operating systems. For example, the following one will target only Android and iOS devices in this case with a 'secret' message: 
+
+```
+final ParsePush parsePush = ParsePush.create();
+parsePush.setContentAvailable(true); // Indicates hidden message for iOS
+
+// Note: The absence of an alert (setMessage()) and a title (setTitle()) is sufficient
+// to make a message qualify as a hidden message on Android.
+// Hidden messages do not appear to work on Windows Phone as of October 2015
+parsePush.setData("secret", "I'm lovin' this thing!");
+
+// Create a query to target only iOS and Android users
+final ParseQuery<ParseInstallation> parseQuery = ParseInstallation.getQuery();
+parseQuery.whereContainedIn("deviceType", Arrays.asList("ios", "android"));
+parsePush.setQuery(parseQuery)
+parsePush.send();
+```
+
+### Sending Options ###
+Parse allows you to customize your push message with several options. In the previous section, we already illustrated the `content-available` field (cf. `setContentAvailable()`) which is an iOS-only field. That example also illustrates the `data` field which allows you to include arbitrary key-value pairs (bear in mind though that push messages have length limitations!).
+
+The following example illustrates the use of the other customizable push options:
+
+```
+final ParsePush parsePush = ParsePush.create();
+parsePush.setMessage("The Mets scored! The game in now tied 1-1.");
+parsePush.setBadge("Increment"); // iOS-only; a value may also be used
+parsePush.setSound("cheering.caf"); // iOS-only
+parsePush.setCategory("aValidCategory"); // iOS-only
+parsePush.setTitle("Mets score!"); // Android-only
+parsePush.setUri("http://www.example.net"); // Android-only
+parsePush.setData("action", "com.example.UPDATE_STATUS");
+parsePush.setData("remainingTime", 10); 
+parsePush.send();
+```
+
+### Scheduling Pushes ###
+
+It is possible to set an expiration time for a push message:
+
+```
+parsePush = ParsePush.create();
+parsePush.setMessage("This message is time-bound");
+parsePush.setExpirationTime(time); // time is a java.util.Date object
+parsePush.send();
+```
+Alternatively, an expiration interval can be set as follows:
+```
+parsePush = ParsePush.create();
+parsePush.setMessage("This message is time-bound");
+parsePush.setExpirationTimeInterval(518400);
+parsePush.setPushTime(time); // time is a java.util.Date object
+parsePush.send();
+```
+
+### Receiving Pushes
+
+Configuring your app to receive push notification goes beyond the scope of the Parse REST API and requires native code. The process is described in details [here](https://github.com/sidiabale/parse4cn1/wiki/Push-Notifications-Overview#what-next).

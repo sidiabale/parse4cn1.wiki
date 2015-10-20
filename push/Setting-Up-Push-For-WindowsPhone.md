@@ -7,6 +7,7 @@ This page describes how to set up push notifications for Windows Phone in a Code
 - [Setting up Push for Windows Phone](#setting-up-push-for-windows-phone)
   - [Add the Dependencies](#add-the-dependencies)
   - [Integrate the Windows Phone Templates in Your Project](#integrate-the-windows-phone-templates-in-your-project)
+    - [A note on ParseInstallation initialization](#a-note-on-parseinstallation-initialization)
   - [Compile and run](#compile-and-run)
   - [Useful links](#useful-links)
   - [Troubleshooting](#troubleshooting)
