@@ -40,7 +40,17 @@ Install the Parse package and JSON.Net via NuGet.
 
 ## Integrate the Windows Phone Templates in Your Project
 
-You will need to make a few changes to your project's `App.xaml.cs` and `MainPage.xaml.cs`. To simply the process, we have created template files that include all the changes that you need to make. Open the [App.xaml.cs template](https://github.com/sidiabale/parse4cn1/wiki/push/wp_templates/App.xaml.cs) and [MainPage.xaml.cs template](https://github.com/sidiabale/parse4cn1/wiki/push/wp_templates/MainPage.xaml.cs) in your favorite text editor and search for "[parse4cn1]" to discover what elements you need to integrate into your project. The code should be self-explanatory
+You will need to make a few changes to your project's `App.xaml.cs` and `MainPage.xaml.cs`. To simply the process, we have created template files that include all the changes that you need to make. Open the [App.xaml.cs template](https://github.com/sidiabale/parse4cn1/wiki/push/wp_templates/App.xaml.cs) and [MainPage.xaml.cs template](https://github.com/sidiabale/parse4cn1/wiki/push/wp_templates/MainPage.xaml.cs) in your favorite text editor and search for "[parse4cn1]" to discover what elements you need to integrate into your project. The code should be self-explanatory.
+
+### A note on ParseInstallation initialization
+
+Since CN1 native code is not supported on Windows Phone at the time of writing, the Parse installation is _asynchronously_ created in native code (see the `App.xaml.cs` template) and then forwarded to parse4cn1 via static callback [ParseInstallation.setInstallationId()](http://sidiabale.github.io/parse4cn1/javadoc/com/parse4cn1/ParseInstallation.html#setInstallationId-java.lang.String-). 
+
+The implication of this approach is that there is no guarantee that the installation will already be created at the time your app invokes [ParsePush.getCurrentInstallation()](http://sidiabale.github.io/parse4cn1/javadoc/com/parse4cn1/ParseInstallation.html#getCurrentInstallation--). This method already includes a single retry mechanism. However, it is still not foolproof. It is ultimately the responsibility of the app developer to ensure that they implement a robust means to retrieve the installation ID on Windows phone e.g. by periodic polling until the ID is retrieved or an error is reported. 
+
+> _Tip:_ The error code in the `ParseException` thrown is very useful for detecting installation initialization state. Error codes > 0 are from the Parse backend whereas negative errors are local to parse4cn1. As a rule of thumb, if you get an error from the Parse backend (i.e., error code > 0), that means that creating the installation succeeded because the backend is only queried after the installation ID has been initialized by the Parse native SDK. In that case, it's probably useless to keep polling for the installation and to instead handle the ParseException as an error.
+
+Typically, the installation object is retrieved in order to set channels. If the channels to which an app must subscribe are predefined, the most robust option is to set the channels in via the native SDK upon creating the installation in `App.xaml.cs`. An example of how this can be done is documented in the Parse .NET [guide](https://parse.com/docs/dotnet/guide#push-notifications-using-channels) under section "Subscribing to Channels".
 
 ## Compile and run
 You're done. Compile your app, deploy to a (real) device, send a push notification via the Parse.com push console or using [parse4cn1](https://github.com/sidiabale/parse4cn1/wiki/Usage-Examples#sending-pushes) and you should receive it on your device. If not:
@@ -72,7 +82,7 @@ WP8 doc
 
 ### 1. Unable to install dependencies via NuGet ###
 
-If you encounter an error like the following, you most likely have an outdated version of NuGet (see [[1]](https://parse.com/questions/windows-phone-8-nuget-package-error) and [[2]](http://stackoverflow.com/questions/14070138/install-package-could-not-install-package-wptoolkit-error)). Update NuGet and try again.
+If you encounter an error like the following, you most likely have an outdated version of NuGet (see [(1)](https://parse.com/questions/windows-phone-8-nuget-package-error) and [(2)](http://stackoverflow.com/questions/14070138/install-package-could-not-install-package-wptoolkit-error)). Update NuGet and try again.
 
     You are trying to install this package into a project that targets 'WindowsPhone,Version=v8.0', but the package does not contain any assembly references that are compatible with that framework. For more information, contact the package author.
 
