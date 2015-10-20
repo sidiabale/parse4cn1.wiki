@@ -5,7 +5,8 @@ This page describes how to set up push notifications for Windows Phone in a Code
 
 
 - [Setting up Push for Windows Phone](#setting-up-push-for-windows-phone)
-  - [Add the Dependencies](#add-the-dependencies)
+  - [Implement app logic for processing incoming push messages](#implement-app-logic-for-processing-incoming-push-messages)
+  - [Add the dependencies](#add-the-dependencies)
   - [Integrate the Windows Phone Templates in Your Project](#integrate-the-windows-phone-templates-in-your-project)
     - [A note on ParseInstallation initialization](#a-note-on-parseinstallation-initialization)
   - [Compile and run](#compile-and-run)
@@ -23,7 +24,13 @@ Setting up Push notifications via Parse for Windows Phone requires directly maki
 > Notes:
 > 1. At the time of writing, Parse currently only supports toast notifications as stated [here](https://parse.com/docs/dotnet/guide#push-notifications-push-on-windows-phone-8).
 
-## Add the Dependencies
+## Implement app logic for processing incoming push messages
+
+> Note: On other platforms, this step usually happens at the end just before compilation. However, since you need the compiled sources to implement push notification handling, this step occurs first in the sequence. However, to avoid confusion it's probably a good idea to skip this step in the first iteration and go over the rest. This will give you a general idea of how push works after which you can then come back to this step. The choice is yours!
+
+If all you need is to be able to receive push messages and for your app to be opened when they are clicked, you can safely continue to the next step. However, if you have more advanced needs like processing incoming push data, switching forms based on contents of push messages, handling silent push messages, etc., you should definitely take a moment to review [this section](https://github.com/sidiabale/parse4cn1/wiki/Push-Notifications-Reference-Implementation#reference-implementation) of the reference implementation that describes how you can realize such customizations.
+
+## Add the dependencies
 
 Install the Parse package and JSON.Net via NuGet. 
 

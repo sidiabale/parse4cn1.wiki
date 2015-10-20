@@ -16,6 +16,7 @@ This page describes how to set up push notifications for Android in a CodenameOn
     - [Create a PushBroadcastReceiver (optional but strongly recommended)](#create-a-pushbroadcastreceiver-optional-but-strongly-recommended)
     - [Set up the Push service](#set-up-the-push-service)
     - [Set the required permissions](#set-the-required-permissions)
+  - [Implement app logic for processing incoming push messages](#implement-app-logic-for-processing-incoming-push-messages)
   - [Compile and run](#compile-and-run)
   - [Useful links](#useful-links)
 
@@ -130,6 +131,10 @@ Add the following permissions required for Parse push to the AndroidManifest.xml
         android:name="your.app.package.name.permission.C2D_MESSAGE" />
     <uses-permission android:name="your.app.package.name.permission.C2D_MESSAGE" />
 
+## Implement app logic for processing incoming push messages
+
+If all you need is to be able to receive push messages and for your app to be opened when they are clicked, you can safely continue to the next step. However, if you have more advanced needs like processing incoming push data, switching forms based on contents of push messages, handling silent push messages, etc., you should definitely take a moment to review [this section](https://github.com/sidiabale/parse4cn1/wiki/Push-Notifications-Reference-Implementation#reference-implementation) of the reference implementation that describes how you can realize such customizations.
+	
 ## Compile and run
 You're done. Compile your app, deploy to a (real) device, send a push notification via the Parse.com push console or using [parse4cn1](https://github.com/sidiabale/parse4cn1/wiki/Usage-Examples#sending-pushes) and you should receive it on your device. If not:
 

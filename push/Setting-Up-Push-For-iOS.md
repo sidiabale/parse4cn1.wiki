@@ -24,6 +24,7 @@ This page describes how to set up push notifications for iOS in a CodenameOne ap
       - [Responding to push notification registration](#responding-to-push-notification-registration)
       - [Handling incoming push messages](#handling-incoming-push-messages)
       - [(Optional) Enabling remote notifications background mode](#optional-enabling-remote-notifications-background-mode)
+    - [Implementing app logic for processing incoming push messages](#implementing-app-logic-for-processing-incoming-push-messages)
   - [Compiling](#compiling)
     - [Resigning your app](#resigning-your-app)
       - [1. Creating an Entitlements file](#1-creating-an-entitlements-file)
@@ -256,6 +257,10 @@ As illustrated [here](http://hayageek.com/ios-silent-push-notifications/), this 
     </array>
 
 > Silent push messages are so named because they are usually oblivious to the user of your app, i.e., no badge, alert or 'status bar' notification is created for such messages. You push payload needs to include the `content-available` key with value 1 (see [doc](https://developer.apple.com/library/ios/documentation/NetworkingInternet/Conceptual/RemoteNotificationsPG/Chapters/ApplePushService.html) for more details or simply google for "iOS silent notifications").
+
+### Implementing app logic for processing incoming push messages
+
+If all you need is to be able to receive push messages and for your app to be opened when they are clicked, you can safely continue to the next step. However, if you have more advanced needs like processing incoming push data, switching forms based on contents of push messages, handling silent push messages, etc., you should definitely take a moment to review [this section](https://github.com/sidiabale/parse4cn1/wiki/Push-Notifications-Reference-Implementation#reference-implementation) of the reference implementation that describes how you can realize such customizations.
 
 ## Compiling 
 
