@@ -889,7 +889,23 @@ currentInstallation.setBadge(Math.max(0, currentInstallation.getBadge() - 1));
 
 A `ParseInstallation` is simply a sub-class of a `ParseObject` so it can contain arbitrary user-defined fields provided the names do not conflict with those of pre-defined fields.  The pre-defined fields are listed in the REST API [documentation](https://parse.com/docs/rest/guide#push-notifications-installations).
 
-Moreover, the `ParseInstallation` class can be queried just like any other `ParseObject` (sub-)class. See the section on [querying](#queries) for more details.
+Moreover, the `ParseInstallation` class can be queried just like any other `ParseObject` (sub-)class. See the section on [querying](#queries) for more details. For example, the following code can be used to query for a `ParseInstallation` with a given `installationId`:
+
+````
+final ParseQuery<ParseInstallation> query 
+    = ParseInstallation.getQuery().whereEqualTo("installationId", installationId);
+final List<ParseInstallation> results = query.find();
+if (results.size() == 1) {
+    return results.get(0);
+} else if (results.size() > 1) {
+    throw new ParseException(ParseException.PARSE4CN1_MULTIPLE_INSTALLATIONS_FOUND,
+        "Found multiple installations with ID "
+            + installationId + " (installation IDs must be unique)");
+} else {
+    throw new ParseException(ParseException.PARSE4CN1_INSTALLATION_NOT_FOUND,
+        "Found no installation with ID " + installationId);
+}
+```
 
 Since deletion of a ParseInstallation requires the `X-Parse-Master-Key` header which, by design, is not exposed via parse4cn1 for security reasons, it is impossible to delete a `ParseInstallation` via parse4cn1. Instead, the Parse.com dashboard should be used.
  
