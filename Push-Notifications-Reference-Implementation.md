@@ -13,6 +13,7 @@ Parse simplifies the process of configuring push notifications while giving app 
   - [Push message opened](#push-message-opened)
     - [A note on tracking opening of push messages](#a-note-on-tracking-opening-of-push-messages)
     - [A note on badging](#a-note-on-badging)
+  - [Push registration (failure)](#push-registration-failure)
   - [Discussion](#discussion)
     - [Consistently handling push messages](#consistently-handling-push-messages)
       - [Step 1: Check for buffered push messages in the `start()` CN1 lifecycle method](#step-1-check-for-buffered-push-messages-in-the-start-cn1-lifecycle-method)
