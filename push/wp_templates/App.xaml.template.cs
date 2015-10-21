@@ -12,6 +12,7 @@ using Parse; /* [parse4cn1]
               * latest version of NuGet, cf. https://parse.com/questions/windows-phone-8-nuget-package-error
               */
 using com.parse4cn1.nativeinterface;
+using System.Collections.Generic;
 
 namespace Main{
     public partial class App : Application
@@ -43,11 +44,36 @@ namespace Main{
 					// Notify parse4cn1 of your installation. This is necessary since CN1 native code is not 
 					// yet supported on Windows Phone so the app cannot request for the InstallationId when it needs it.
                     com.parse4cn1.ParseInstallation.setInstallationId(global::com.codename1.impl.SilverlightImplementation.toJava(ParseInstallation.CurrentInstallation.InstallationId.ToString()));
+
+                    // Push won't work without deviceUris
+                    // This check was inspired by the official Parse sample project: 
+                    // https://github.com/ParsePlatform/PushTutorial/blob/master/WindowsPhone/ParsePhonePushSample/MainPage.xaml.cs
+                    if (!installation.ContainsKey("deviceUris"))
+                    {
+                        String msg = "The ParseInstallation does not have a push channel. Make sure you have the ID_CAP_PUSH_NOTIFICATION capability";
+                        com.parse4cn1.ParsePush.handlePushRegistrationStatus(global::com.codename1.impl.SilverlightImplementation.toJava(msg), 2);
+                    }
+                    else if (!installation.Get<IDictionary<string, object>>("deviceUris").ContainsKey("_Toast"))
+                    {
+                        // Current, Parse only supports toast notifications so this is checked
+                        String msg = "The device is not configured to receive toast notifications";
+                        com.parse4cn1.ParsePush.handlePushRegistrationStatus(global::com.codename1.impl.SilverlightImplementation.toJava(msg), 2);
+                    }
+                    else
+                    {
+                        // Report success if we're able to save the installation and it has the fields known to matter
+                        // This might be a false positive but it's the best we can do since the Parse API doesn't seem to 
+                        // provide a clear cut means to check push registration status.
+                        com.parse4cn1.ParsePush.handlePushRegistrationStatus(null, 0);
+                    }
                 };
             }
             catch (Exception ex)
             {
-                Console.WriteLine("An exception occurred while initializing Parse!!! Error: " + ex);
+                // Failure to initialize installation is considered a push registration failure (may be a false negative)
+                // Currently, the Parse API doc is silent on how to actually detect push registration failure.
+                // This is the best bet for now.
+                com.parse4cn1.ParsePush.handlePushRegistrationStatus(global::com.codename1.impl.SilverlightImplementation.toJava(ex.Message), 3);
             }
             // [parse4cn1] end
 

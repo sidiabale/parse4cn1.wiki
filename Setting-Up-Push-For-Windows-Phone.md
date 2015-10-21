@@ -45,6 +45,13 @@ Install the Parse package and JSON.Net via NuGet.
 * (3) Search for 'Parse', (4) select the official Parse SDK for Windows Phone and (5) install.
 * Repeat the above steps for JSON.Net
 
+
+## Enable Push Notification Capability
+Enable the ID_CAP_PUSH_NOTIFICATION capability in your WMAppManifest.xml as illustrated in the following image (credit: Parse Windows Phone [quick start guide](https://parse.com/apps/quickstart#parse_push/windows_phone/existing)). 
+
+![Enable WP push](https://parse.com/images/docs/enable_wp_push.png)
+
+
 ## Integrate the Windows Phone Templates in Your Project
 
 You will need to make a few changes to your project's `App.xaml.cs` and `MainPage.xaml.cs`. To simply the process, we have created template files that include all the changes that you need to make. Open the [App.xaml.template.cs](https://github.com/sidiabale/parse4cn1/wiki/push/wp_templates/App.xaml.template.cs) and [MainPage.xaml.template.cs](https://github.com/sidiabale/parse4cn1/wiki/push/wp_templates/MainPage.xaml.template.cs) in your favorite text editor and search for "[parse4cn1]" to discover what elements you need to integrate into your project. The code should be self-explanatory.
@@ -97,3 +104,9 @@ If you encounter an error like the following, you most likely have an outdated v
 2. {"code":135,"error":"at least one ID field (installationId,deviceToken) must be specified in this operation"}
 Not sure what exactly caused it but it appears to be fixed now by explicitly including certain fields (even though they already exist) when subscribing to channels in [ParseInstallation](http://sidiabale.github.io/parse4cn1/javadoc/com/parse4cn1/ParseInstallation.html#subscribeToChannels-java.util.List-).
 -->
+
+### 2. Unable to receive push messages ###
+If you are unable to receive push messages, there are a few troubleshooting steps you can take:
+1. Is your installation being created? Check this on the Parse.com dashboard.
+2. If the installation is created, is the field `deviceUris` filled? If it's not, you most likely failed to enable push capabilities as explained [above](#enable-push-notification-capability).
+3. If these don't help, try googling or asking on the Parse discussion [forum](https://groups.google.com/forum/#!forum/parse-developers) or if you think it's a parse4cn1 issue, create a ticket in Github.

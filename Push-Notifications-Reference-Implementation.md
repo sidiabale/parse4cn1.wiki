@@ -41,7 +41,7 @@ For debugging purposes, the log output of pars4cn1 (included special iOS logging
 [TODO][ADD snapshots of logging page and log contents]
 
 * Android: Get the .apk [here](https://github.com/sidiabale/parse4cn1/wiki/push/binaries/Parse4CN1TestApp.apk)
-* Windows Phone: Get the .xap [here](https://github.com/sidiabale/parse4cn1/wiki/push/binaries/Parse4CN1TestApp.xap)
+* Windows Phone: Get the .xap [here](https://github.com/sidiabale/parse4cn1/wiki/push/binaries/Parse4CN1TestApp.xap) (you might get a deployment error 0x80070126. Not sure why it happens but the good news is that the app still installs and works so ignore it)
 * iOS: You need to compile the app with your own iOS certificate and provision profile to be able to run on your own test devices. See further instructions in the relevant section of the iOS setup guide [here](https://github.com/sidiabale/parse4cn1/wiki/Setting-Up-Push-For-iOS#compiling)
 
 > **Note:** These apps are hosted via a parse4cn1 test Parse backend project with free quota limitations. So if you intend to do extensive testing, please create your own Parse backend and recompile the app. Any abuse of this test project will not just affect you but everyone else that uses it so please be considerate in the number and frequency of your test push messages.
@@ -66,13 +66,13 @@ This section covers states (1), (2), (4) and (5) in the reference flow above.
 ### A note on 'secret' push messages
 As already mentioned above:
 
-* Experiments suggest that Windows Phone does not support secret push messages. If a push message has no `alert` it will simply be ignored.
+* Experiments suggest that Windows Phone does not support secret push messages. If a push message has no `alert` or `title`, it will simply be ignored.
 * A push message with no `alert` and not `title` on Android will automatically be considered a 'secret' push for which no notification will be scheduled. Handling will depend on app state as already explained [above](#push-message-received).
 * A push message with `content-available=1` qualifies as a secret message on iOS and will be handled as described [above](#push-message-received).
 
 ### A note on the push payload
 
-Each platform has its own specification of the push payload. Furthermore, Parse may include it's own additional field(s). 
+Each platform has its own specification of the push payload. Furthermore, Parse may include it's own additional field(s). Gladly, it is possible to make the push payload received by the app consistent across all platforms as explained below.
 
 Consider an example incoming push message with the following fields.
 ```
@@ -98,7 +98,12 @@ The received push message on Android is as follows. Notice that it includes a Pa
 The received push message on Windows phone is as follows:
 
 ```
-TODO
+{
+  "alert": "Parse + CN1 combined rocks!", 
+  "content-available": "1", 
+  "title": "Sample push", 
+  "user-defined": "my data" 
+}
 ```
 
 The received push message on iOS is as follows:
@@ -146,6 +151,11 @@ The reference implementation includes the necessary Parse Analytics to do so, i.
 
 ### A note on badging
 Usually, it is logical to clear/update the badge icon when a push message is opened. At the time of writing, badging the app icon is only supported by Parse on iOS. This means that although it's possible to set and retrieve the badge count on all platforms as illustrated in the relevant [usage examples](https://github.com/sidiabale/parse4cn1/wiki/Usage-Examples#badging), changes to the icon badge number will only be seen on iOS. 
+
+## Push registration (failure)
+Since push registration is completely handled in native code on all platforms and is not triggered by explicit user request, the `ParsePush` does not include any method to register for push notifications.
+
+However, push notification registration might fail, in which case, it is very useful to be notified if registration fails. The [IPushCallback.onPushRegistrationFailed()](http://sidiabale.github.io/parse4cn1/javadoc/com/parse4cn1/ParsePush.IPushCallback.html#onPushRegistrationFailed-com.parse4cn1.ParseException-) exists for this purpose. Detecting push failure is basically a best effort guess on Android and Windows Phone since at the time of writing (October 2015), it is unclear how to exactly detect if push registration failed. On these platforms, the implementation simply reports failure if creating/saving the `ParseInstallation` fails. On iOS, there's an explicit `application didFailToRegisterForRemoteNotificationsWithError` callback for detecting push registration failure so this is used. Moreover, `ParseInstallation` creating failure is also reported.
 
 
 ## Discussion
