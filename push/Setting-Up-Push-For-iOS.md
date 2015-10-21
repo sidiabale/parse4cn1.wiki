@@ -172,24 +172,21 @@ Upon successful registration for remote notifications (already done [above](#ini
       [currentInstallation saveInBackgroundWithBlock:^(BOOL succeeded, NSError *error) {
         if (succeeded) {
           [com_parse4cn1_nativeinterface_Utils logDebugPlusStateInfo:@"didRegisterForRemoteNotificationsWithDeviceToken(): Installation saved in background"];
+          [com_parse4cn1_nativeinterface_Utils notifyPushRegistrationSuccess];
         }
     
         if (error) {
-            UIAlertView *alert = [[UIAlertView alloc] initWithTitle:@"Installation not saved" message:error.localizedDescription delegate:nil cancelButtonTitle:@"Ok" otherButtonTitles:nil, nil]; 
-            [alert show]; 
-            [alert autorelease];
+          [com_parse4cn1_nativeinterface_Utils notifySaveInstallationFailure:error.localizedDescription];
         }
       }];
     } 
    
-   The above implementation, creates the ParseInstallation object. If installation creation fails, it shows a error dialog containing the error message. You may want to do something else.
+   The above implementation, creates the ParseInstallation object. If installation creation fails, the app is notified of the installation update failure. Conversely, successful registration is also reported as push registration success.
 
-If registration for push notification fails, the following callback is triggered. Again, this implementation simply display a dialog containing the error message.
+If registration for push notification fails, the following callback is triggered. Again, this implementation notifies the app of the failure.
 
     - (void)application:(UIApplication *)application didFailToRegisterForRemoteNotificationsWithError:(NSError *)error {   
-      UIAlertView *alert = [[UIAlertView alloc] initWithTitle:@"Push Registration Error" message:error.localizedDescription delegate:nil cancelButtonTitle:@"Ok" otherButtonTitles:nil, nil]; 
-      [alert show]; 
-      [alert autorelease];    
+      [com_parse4cn1_nativeinterface_Utils handlePushRegistrationError:error.localizedDescription];  
     } 
     
 #### Handling incoming push messages
