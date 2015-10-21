@@ -78,7 +78,7 @@ The path your about to take is not for the faint-hearted. Managing your own push
 
 * [Parse4CN1 Android push setup guide](https://github.com/sidiabale/parse4cn1/wiki/Setting-Up-Push-For-Android)
 * [Parse4CN1 iOS push setup guide](https://github.com/sidiabale/parse4cn1/wiki/Setting-Up-Push-For-iOS)
-* [Parse4CN1 Windows Phone push setup guide](https://github.com/sidiabale/parse4cn1/wiki/Setting-Up-Push-For-WindowsPhone)
+* [Parse4CN1 Windows Phone push setup guide](https://github.com/sidiabale/parse4cn1/wiki/Setting-Up-Push-For-Windows-Phone)
 
 Once you're done with setting up, you might want to have a look at the push notification [usage examples](https://github.com/sidiabale/parse4cn1/wiki/Usage-Examples#push-notifications). 
 
