@@ -33,7 +33,7 @@ namespace Main{
                 ParseClient.Initialize("<your parse app id>", "<your parse .NET key NOT client or REST api key!>");
                 this.Startup += async (sender, args) => {
                     // Track both regular and push app opens
-                    ParseAnalytics.TrackAppOpenedAsync(RootFrame);
+                    ParseAnalytics.TrackAppOpens(RootFrame);
                     
                     // Create and/or save an installation. A Parse installation identifies
 					// an installation of your app on a given Windows Phone device.

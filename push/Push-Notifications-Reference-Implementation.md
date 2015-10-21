@@ -30,7 +30,7 @@ The following flowchart abstracts from the different platforms and defines a ref
 # The Parse4CN1 test app
 The parse4cn1 test app is a CN1 app (with an unpretty UI) that was always part of the parse4cn1 project for unit test purposes. It also features options to sending and handling push notifications in different app states. This is a very good way to better understand how the reference implementation that will be subsequently described works. 
 
-The source code is available on [github](https://github.com/sidiabale/parse4cn1/tree/master/test/CN1TestApp). The [Main](https://github.com/sidiabale/parse4cn1/blob/master/test/CN1TestApp/src/com/parse4cn1/TestApp/Main.java) class and the [StateMachine](https://github.com/sidiabale/parse4cn1/blob/master/test/CN1TestApp/src/userclasses/StateMachine.java) class are particularly interesting w.r.t. push notifications.
+The source code is available on Github. The [Main](https://github.com/sidiabale/parse4cn1/blob/master/test/CN1TestApp/src/com/parse4cn1/TestApp/Main.java) class and the [StateMachine](https://github.com/sidiabale/parse4cn1/blob/master/test/CN1TestApp/src/userclasses/StateMachine.java) class are particularly interesting w.r.t. push notifications.
 
 For your convenience, precompiled versions of this app are available for you to directly install and test. 
 

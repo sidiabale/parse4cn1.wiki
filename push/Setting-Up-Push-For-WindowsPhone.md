@@ -21,8 +21,7 @@ This page describes how to set up push notifications for Windows Phone in a Code
 
 Setting up Push notifications via Parse for Windows Phone requires directly making changes to your app's C# sources in Visual Studio. As such, you need to have a CN1 [subscription](https://www.codenameone.com/pricing.html) that allows you to include sources in your build. 
 
-> Notes:
-> 1. At the time of writing, Parse currently only supports toast notifications as stated [here](https://parse.com/docs/dotnet/guide#push-notifications-push-on-windows-phone-8).
+> Note: At the time of writing, Parse currently only supports toast notifications as stated [here](https://parse.com/docs/dotnet/guide#push-notifications-push-on-windows-phone-8).
 
 ## Implement app logic for processing incoming push messages
 

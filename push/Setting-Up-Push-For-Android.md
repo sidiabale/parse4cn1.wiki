@@ -139,7 +139,7 @@ If all you need is to be able to receive push messages and for your app to be op
 You're done. Compile your app, deploy to a (real) device, send a push notification via the Parse.com push console or using [parse4cn1](https://github.com/sidiabale/parse4cn1/wiki/Usage-Examples#sending-pushes) and you should receive it on your device. If not:
 
   * Review the steps above for possible mistakes
-  * Compare your implementation with that in the [parse4cn1 test app](https://github.com/sidiabale/parse4cn1/wiki/Push-Notifications-Reference-Implementation#the-parse4cn1-test-app) (an apk is already available for direct nstallation and testing)
+  * Compare your implementation with that in the [parse4cn1 test app](https://github.com/sidiabale/parse4cn1/wiki/Push-Notifications-Reference-Implementation#the-parse4cn1-test-app) (an apk is already available for direct installation and testing)
   * Debug via adb to see the device logging which might contain useful information
   * Check out the links below for more details
 
