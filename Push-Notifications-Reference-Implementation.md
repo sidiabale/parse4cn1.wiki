@@ -35,11 +35,31 @@ The source code is available on Github. The [Main](https://github.com/sidiabale/
 
 For your convenience, precompiled versions of this app are available for you to directly install and test. 
 
-[TODO][ADD snapshots of main page for all platforms]
+![ParseTestApp Android main page](https://github.com/sidiabale/parse4cn1/wiki/res/ParseTestApp-Android-Main-Page.jpg)
+
+![ParseTestApp iOS main page](https://github.com/sidiabale/parse4cn1/wiki/res/ParseTestApp-iOS-Main-Page.jpg)
+
+![ParseTestApp WP main page](https://github.com/sidiabale/parse4cn1/wiki/res/ParseTestApp-WP-Main-Page.jpg)
+
+![Android push example](https://github.com/sidiabale/parse4cn1/wiki/res/ParseTestApp-Android-Push-Example.jpg)
+
+![iOS push example](https://github.com/sidiabale/parse4cn1/wiki/res/ParseTestApp-iOS-Push-Example.jpg)
+
+![WP push example](https://github.com/sidiabale/parse4cn1/wiki/res/ParseTestApp-WP-Push-Example.jpg)
 
 For debugging purposes, the log output of pars4cn1 (included special iOS logging since setting up push on iOS is by far the trickiest) is included in the app as illustrated below.
 
-[TODO][ADD snapshots of logging page and log contents]
+![Android log tab](https://github.com/sidiabale/parse4cn1/wiki/res/ParseTestApp-Android-Logging-Tab.jpg)
+
+![Android logging](https://github.com/sidiabale/parse4cn1/wiki/res/ParseTestApp-Android-Log-Output.jpg)
+
+
+
+![iOS logging](https://github.com/sidiabale/parse4cn1/wiki/res/ParseTestApp-iOS-Log-Output.jpg)
+
+![WP log tab](https://github.com/sidiabale/parse4cn1/wiki/res/ParseTestApp-WP-Logging-Tab.jpg)
+
+![WP logging](https://github.com/sidiabale/parse4cn1/wiki/res/ParseTestApp-WP-Log-Output.jpg)
 
 * Android: Get the .apk [here](https://github.com/sidiabale/parse4cn1/wiki/push/binaries/Parse4CN1TestApp.apk)
 * Windows Phone: Get the .xap [here](https://github.com/sidiabale/parse4cn1/wiki/push/binaries/Parse4CN1TestApp.xap) (you might get a deployment error 0x80070126. Not sure why it happens but the good news is that the app still installs and works so ignore it)

@@ -333,6 +333,8 @@ The steps are roughly:
 * Create an install page similar to the one the build server generated. Typically, I just copy the CN1 install page and update the `https://codename-one.appspot.com/4709189979996160.plist` to match the location of my own plist.
 * It's important that you access your install page over **https** not http otherwise you might face installation problems
 
+![iOS deploy resigned app via Parse](https://github.com/sidiabale/parse4cn1/wiki/res/ParseTestApp-iOS-Deploy-Via-Parse.jpg)
+
 
 ## Running
 You're done! Compile your app, deploy to a (real) device, send a push notification via the Parse.com push console or using [parse4cn1](https://github.com/sidiabale/parse4cn1/wiki/Usage-Examples#sending-pushes) and you should receive it on your device. If not:
