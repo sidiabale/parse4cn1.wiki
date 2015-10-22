@@ -6,7 +6,7 @@ This page describes how to set your CodenameOne app up to use push notification 
 
 - [Overview of Push Support in Parse4CN1](#overview-of-push-support-in-parse4cn1)
 - [Parse4CN1 Push Notification Architecture](#parse4cn1-push-notification-architecture)
-  - [Architecture](#architecture-overview)
+  - [Architecture Overview](#architecture-overview)
   - [ParseInstallation](#parseinstallation)
   - [ParsePush](#parsepush)
 - [What next?](#what-next)
