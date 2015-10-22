@@ -854,7 +854,7 @@ On Windows Phone, the installation must be created and its installation ID forwa
 
 #### Updating an Installation
 
-Most ParseInstallation fields are read-only. Arguably, the only field that is of interest w.r.t. updating an installation is the channels to which it is subscribed. `ParseInstallation` exposes methods for managing channels as illustrated below:
+Most `ParseInstallation` fields are read-only. Arguably, the only field that is of interest w.r.t. updating an installation is the `channels` to which it is subscribed. `ParseInstallation` exposes methods for managing channels as illustrated below:
 
 ```
 // Retrieve all currently subscribed channels
@@ -880,7 +880,7 @@ currentInstallation.unsubscribeFromAllChannels();
 
 On iOS, it is possible to set the app badge icon. This can be useful, for example, to update the app badge after a push notification is opened. 
 
-> On other platforms, the badge can still be set since it's just another field in a Parse object. However, it will not have the desired effect of app icon badging.
+> On other platforms, the badge can still be set since it's just another field in a `ParseInstallation` object. However, it will not have the desired effect of app icon badging.
 
 ```
 // Set the app badge (useful only on iOS)
@@ -916,12 +916,12 @@ Since deletion of a ParseInstallation requires the `X-Parse-Master-Key` header w
  
 ### Sending Pushes ###
 
-Push notifications can be sent from the Parse.com dashboard. This is the recommended approach from a security perspective. However, it is allowed (though not recommeded in production apps) to send push notifications from your app.  Moreover, note that sending of push notifications will work even if the app is not configured for _receiving_ push notifications because sending of push notifications in parse4cn1 is done via the REST API and not via the native Parse SDKs.
+Push notifications can be sent from the Parse.com dashboard. This is the recommended approach from a security perspective. However, it is allowed (though not recommeded in production apps) to send push notifications from your app.  Note that sending of push notifications will work even if the app is not configured for _receiving_ push notifications because sending of push notifications in parse4cn1 is done via the REST API and not via the native Parse SDKs.
 
 > **Important:** The setting `Client push enabled?` must be enabled via the Parse app dashboard (under `Settings >> Push`) in order to send push notifications via parse4cn1.
  
 #### Using Channels ####
-The simplest way to send push notifications is using channels. Installations of your app can subscribe to any channels of interest via the `ParseInstallation` class as illustrated above.  For example, the following code sends a message to all subscribers of the "Test" channel:
+The simplest way to send push notifications is using channels. Installations of your app can subscribe to any channels of interest via the `ParseInstallation` class as illustrated above. Subsequently, they will receive any push messages targeted at that channel. For example, the following code sends a message to all subscribers of the "Test" channel:
 
 ```
 final ParsePush parsePush = ParsePush.create();
@@ -933,7 +933,7 @@ parsePush.send();
 
 #### Using Advanced Targeting ####
 
-It is also possible to send more targeted push messages using queries. For example, the following query will be sent only to devices where the user-defined `injuryReports` field has value `true`.
+It is also possible to send more targeted push messages using queries. For example, the following push message will be sent only to devices where the user-defined `injuryReports` field has value `true`.
 
 ```
 final ParsePush parsePush = ParsePush.create();
@@ -946,7 +946,7 @@ parsePush.setQuery(parseQuery)
 parsePush.send();
 ```
 
-Similarly, it's easy to use queries to target specific operating systems. For example, the following one will target only Android and iOS devices in this case with a 'secret' message: 
+Similarly, it's easy to use queries to target specific operating systems. For example, the following one will target only Android and iOS devices in this case with a ['secret'](https://github.com/sidiabale/parse4cn1/wiki/Push-Notifications-Reference-Implementation#a-note-on-secret-push-messages) message: 
 
 ```
 final ParsePush parsePush = ParsePush.create();
@@ -1003,4 +1003,4 @@ parsePush.send();
 
 ### Receiving Pushes
 
-Configuring your app to receive push notification goes beyond the scope of the Parse REST API and requires native code. The steps involved in handling incoming push messages in a CN1 app are described in the reference implementation [here](https://github.com/sidiabale/parse4cn1/wiki/Push-Notifications-Reference-Implementation#consistently-handling-push-messages).
+Configuring your app to receive push notification goes beyond the scope of the Parse REST API and requires native code. The steps involved in handling incoming push messages in a CN1 app are described in the reference implementation [here](https://github.com/sidiabale/parse4cn1/wiki/Push-Notifications-Reference-Implementation#a-note-on-secret-push-messages).
