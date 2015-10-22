@@ -1003,4 +1003,4 @@ parsePush.send();
 
 ### Receiving Pushes
 
-Configuring your app to receive push notification goes beyond the scope of the Parse REST API and requires native code. The steps involved in handling incoming push messages in a CN1 app are described in the reference implementation [here](https://github.com/sidiabale/parse4cn1/wiki/Push-Notifications-Reference-Implementation#consistently-handling-push-messages).
+Configuring your app to receive push notification goes beyond the scope of the Parse REST API and requires native code. The steps involved in handling incoming push messages in a CN1 app are described in the reference implementation [here](https://github.com/sidiabale/parse4cn1/wiki/Push-Notifications-Reference-Implementation#consistently-handling-push-messages) under "Consistently handling push messages".
