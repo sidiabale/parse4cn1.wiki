@@ -6,7 +6,7 @@ This page describes how to set your CodenameOne app up to use push notification 
 
 - [Overview of Push Support in Parse4CN1](#overview-of-push-support-in-parse4cn1)
 - [Parse4CN1 Push Notification Architecture](#parse4cn1-push-notification-architecture)
-  - [Architecture](#architecture)
+  - [Architecture](#architecture-overview)
   - [ParseInstallation](#parseinstallation)
   - [ParsePush](#parsepush)
 - [What next?](#what-next)
@@ -20,10 +20,10 @@ Before getting into the details, here's an overview of the main push features av
 | Feature | Supported Platforms | Remarks |
 |:-------	|:-------:|:-------:|
 |Sending push messages from your app|Android, iOS, Windows Phone|This includes targeted push notifications to channels and/or using advanced queries. Also possible via Parse.com backend|
-|Receiving incoming push messages including status bar notifications and/or callbacks indicating whether the message was received in foreground or background if supported by the platform|Android, iOS, Windows Phone|Callbacks vary per platform|
+|Receiving incoming push messages including status bar notifications and/or callbacks indicating whether the message was received in foreground or background if supported by the platform|Android, iOS, Windows Phone|Callbacks vary per platform and must be implemented in the app as explained in the setup guides|
 |Silent (a.k.a. hidden) push notifications|Android, iOS|Silent messaging is not supported on Windows Phone as of October 2015|
-|Detecting opening of the app via a push notification|Android, iOS, Windows Phone|Silent push notifications are not be tracked by default|
-|Push open reports|Android, iOS, Windows Phone|Via Parse.com|
+|Detecting opening of the app via a push notification if implemented|Android, iOS, Windows Phone|Silent push notifications are not tracked by default|
+|Push open reports if implemented|Android, iOS, Windows Phone|Via Parse.com|
 |A-B testing of different push campaigns|Android, iOS, Windows Phone|Via Parse.com|
 |App icon badging|iOS||
 
@@ -33,12 +33,12 @@ For some platforms, there are additional constraints which are described below.
 | Platform | CN1 subscription | Other requirements |
 |:-------:	|:-------:	|:------:|
 | Android | Any | None |
-| iOS | Any | Mac for resigning app (see setup guide below for more details) |
-| Windows Phone | A [subscription](https://www.codenameone.com/pricing.html) that allows you to include sources in your build (at least 'Basic' at the time of writing) | Visual Studio for recompiling app (see setup guide [below](#what-next) for more details) |
+| iOS | Any | Mac for resigning app (see setup guide [below](#what-next) for more details) |
+| Windows Phone | A [subscription](https://www.codenameone.com/pricing.html) that allows you to include sources in your build (at least 'Basic' at the time of writing) | Visual Studio for recompiling app (see setup guide below for more details) |
 
 What are you waiting for? Get started with push notifications right now and enjoy the above benefits and more!
 
-> Note that if you implement interesting tweaks that you think might be useful to others, or face any difficulties, get in touch by filing a Github [issue](https://github.com/sidiabale/parse4cn1/issues/new) or via the CN1 discussion [forum](https://groups.google.com/forum/#!forum/codenameone-discussions). Thanks in advance! 
+> If you implement interesting tweaks that you think might be useful to others, or face any difficulties, get in touch by filing a Github [issue](https://github.com/sidiabale/parse4cn1/issues/new) or via the CN1 discussion [forum](https://groups.google.com/forum/#!forum/codenameone-discussions). Thanks in advance! 
 
 # Parse4CN1 Push Notification Architecture
 Push notification is very native business - Apple, Google, Microsoft just to name a few all how their own push architectures. That makes setting up push notifications painful. Parse hides a lot of that pain by providing:
@@ -49,7 +49,7 @@ Push notification is very native business - Apple, Google, Microsoft just to nam
 
 Although the above resources are very helpful, there are still some details you need in order to successfully get push via Parse up and running in your CN1 app. Before going into the details, it's perhaps useful to have an overview. Thus, this section describes the push notification architecture of parse4cn1. If you're not interested in how things work internally, you can skip to the ["What's next"](https://github.com/sidiabale/parse4cn1/wiki/Push-Notifications-Overview#what-next) section.
 
-## Architecture
+## Architecture Overview
 
 Parse4CN1 harnesses the infrastructure provided by Parse to integrate push services into CodenameOne apps. Parse4CN1 attempts to do as much as possible in a cross-platform manner. However, for push notifications, it is impossible to do everything in a cross-platform fashion.  As such, parse4cn1 has been extended with Parse native SDK integration. The following figure gives an overview of the push notification architecture in parse4cn1.
 
@@ -67,14 +67,14 @@ Once the Parse installation has been created, information about the installation
 
 
 ## ParsePush
-Without exception, setting up of push notifications occurs in the Parse native SDKs on all platforms. In this regard, all the `ParsePush` class does is to provide [methods](http://sidiabale.github.io/parse4cn1/javadoc/com/parse4cn1/ParsePush.IPushCallback.html) for uniformly handling incoming push notifications and delivering the payload to the app. 
+Without exception, setting up of push notifications occurs in the Parse native SDKs on all platforms. In this regard, all the `ParsePush` class does is to provide methods for uniformly handling incoming push notifications and delivering the payload to the app via the [IPushCallback](http://sidiabale.github.io/parse4cn1/javadoc/com/parse4cn1/ParsePush.IPushCallback.html) interface. 
 
 However, `ParsePush` has another very important function: It exposes the functionality for *sending* push messages via the Parse REST API without any dependence on the Parse native SDKs. It also features the advanced targeting push messaging provided by Parse. See push notification [usage examples](https://github.com/sidiabale/parse4cn1/wiki/Usage-Examples#sending-pushes) for more details.
 
 # What next?
 The path your about to take is not for the faint-hearted. Managing your own push is fun, gives you flexibility but is certainly by far not the easiest thing to get up and running. However, we're here to help. To start using push, check out the step-by-step parse4cn1 push notification setup guide(s) below for the platform(s) of your interest. These setup guides describe a [reference implementation](https://github.com/sidiabale/parse4cn1/wiki/Push-Notifications-Reference-Implementation). However, depending on your app's requirements, you might want to tweak the implementation to meet your specific needs.
 
-> Note that if you implement interesting tweaks that you think might be useful to others, duty demands that you share, e.g. via the CN1 discussion [forum](https://groups.google.com/forum/#!forum/codenameone-discussions) or by filing a Github [issue](https://github.com/sidiabale/parse4cn1/issues/new) so that this wiki can be updated. Thanks in advance! 
+> If you implement interesting tweaks that you think might be useful to others, duty demands that you share, e.g. via the CN1 discussion [forum](https://groups.google.com/forum/#!forum/codenameone-discussions) or by filing a Github [issue](https://github.com/sidiabale/parse4cn1/issues/new) so that this wiki can be updated. Thanks in advance! 
 
 * [Parse4CN1 Android push setup guide](https://github.com/sidiabale/parse4cn1/wiki/Setting-Up-Push-For-Android)
 * [Parse4CN1 iOS push setup guide](https://github.com/sidiabale/parse4cn1/wiki/Setting-Up-Push-For-iOS)
