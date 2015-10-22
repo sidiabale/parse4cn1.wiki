@@ -850,7 +850,7 @@ On Android and iOS, an installation is automatically created if one does not alr
 ParseInstallation currentInstallation = ParseInstallation.getCurrentInstallation();
 ```
 
-On Windows Phone, the installation must be created and its installation ID forwarded to the `ParseInstallation` class via `ParseInstallation.setInstallationId()` as explained in the setup [guide](https://github.com/sidiabale/parse4cn1/wiki/Setting-Up-Push-For-WindowsPhone#a-note-on-parseinstallation-initialization). Once created, the above call will retrieve the installation.
+On Windows Phone, the installation must be created and its installation ID forwarded to the `ParseInstallation` class via `ParseInstallation.setInstallationId()` as explained in the setup [guide](https://github.com/sidiabale/parse4cn1/wiki/Setting-Up-Push-For-Windows-Phone#a-note-on-parseinstallation-initialization). Once created, the above call will retrieve the installation.
 
 #### Updating an Installation
 
