@@ -24,7 +24,7 @@ This page describes how to set up push notifications for Android in a CodenameOn
 
 # Setting up Push for Android 
 
-Setting up Push notifications via Parse for Android is quite straightforward. parse4cn1 already includes the Parse Android native SDK so all that needs to be done is to configure **your cn1 app** so that it can use this SDK. This is achieved using cn1 build hints.
+Setting up Push notifications via Parse for Android is quite straightforward. Parse4CN1 already includes the Parse Android native SDK so all that needs to be done is to configure **your cn1 app** so that it can use this SDK. This is achieved using cn1 build hints as explained shortly.
 
 ## Initialize the Parse SDK
 
@@ -36,12 +36,12 @@ The Parse SDK must be initialized. This must occur in an Android [Application](h
 There are two options for getting up and running with an application class.
 
 #### Case 1: No existing application class
-By default, CN1 Android apps don't have an application class so this would be the best option for you if you've not created an application class yourself. Basically, you'd start with the template `CN1AndroidApplication` class present in the parse4cn1 test app project and customize it as needed.
+By default, CN1 Android apps don't have an application class so this would be the best option unless you've already explicitly created an application class for other purposes (in which case you'd need to extend it as explained in 'Case 2' [below](#case-2-extending-an-existing-application-class)). Basically, you'd start with the template `CN1AndroidApplication` class present in the parse4cn1 test app project and customize it as needed.
 
 * In your cn1 app, go to the `/native/android` directory 
 * Create a sub-directory path for `/com/parse4cn1/nativeinterface` if one does not exist
 * Copy file [CN1AndroidApplication.java](https://github.com/sidiabale/parse4cn1/blob/master/test/CN1TestApp/native/android/com/parse4cn1/nativeinterface/CN1AndroidApplication.java) from the parse4cn1 test app project into that directory
-* Open the file and use your own Parse app credentials (ApplicationId and ClientKey) in the `Parse.initialize()` method call in the `onCreate()` method (search for 'TODO' to be sure you've updated everything)
+* Open the file and use your own Parse app credentials (`ApplicationId` and `ClientKey`) in the `Parse.initialize()` method call in the `onCreate()` method (search for 'TODO' to be sure you've updated everything)
 * Feel free to customize the class to meet your needs
 
 #### Case 2: Extending an existing application class
@@ -57,13 +57,13 @@ Android needs to know about your custom application class. This can be realized 
 
 ## Set up push notifications
 
-For push notifications to work, a push service, broadcast receivers and certain permissions are needed as explained in the [Parse Android Quick Start](https://parse.com/apps/quickstart#parse_push/android/native/existing). These are already provided by the Parse SDK and/or parse4cn1 and only need to be specified in your cn1 app's AndroidManifest.xml via cn1 build hints
+For push notifications to work, a push service, broadcast receivers and certain permissions are needed as explained in the [Parse Android Quick Start](https://parse.com/apps/quickstart#parse_push/android/native/existing). These are already provided by the Parse SDK and/or parse4cn1 and only need to be specified in your cn1 app's `AndroidManifest.xml` via cn1 build hints
 
 ### Create a PushBroadcastReceiver (optional but strongly recommended) 
 
 The Parse SDK includes a ParsePushBroadcastReceiver whose source code is avaiable on github [here](https://github.com/ParsePlatform/Parse-SDK-Android/blob/master/Parse/src/main/java/com/parse/ParsePushBroadcastReceiver.java). If that meets your needs then you should skip this step.
 
-However, if you want interaction between the native push and your app, you'd definitely need more. The parse4cn1 test app project includes an implementation that is illustrates how this can be done. Check it out in [CN1ParsePushBroadcastReceiver.java](https://github.com/sidiabale/parse4cn1/blob/feature/push/test/CN1TestApp/native/android/com/parse/CN1ParsePushBroadcastReceiver.java). This implementation realizes the reference implementation described on the [wiki](https://github.com/sidiabale/parse4cn1/wiki/Push-Notifications-Reference-Implementation). The choice is yours on what BroadcastReceiver to use and ultimately depends on your needs.
+However, if you want interaction between the native push and your app, you'd definitely need more. The parse4cn1 test app project includes an implementation that is illustrates how this can be done. Check it out in [CN1ParsePushBroadcastReceiver.java](https://github.com/sidiabale/parse4cn1/blob/feature/push/test/CN1TestApp/native/android/com/parse/CN1ParsePushBroadcastReceiver.java). This implementation realizes the reference implementation described [here](https://github.com/sidiabale/parse4cn1/wiki/Push-Notifications-Reference-Implementation). The choice is yours on what BroadcastReceiver to use and ultimately depends on your needs.
 
 If you choose to use 'CN1ParsePushBroadcastReceiver', here's how you can quickly integrate it into your app.
 
@@ -89,9 +89,10 @@ Register the push service and broadcast receivers by adding the following to the
          IMPORTANT: Note that if you created a custom ParsePushBroadcastReceiver 
          as described above, make sure you change the value of the android:name atrribute below to 
          "your.app.package.name.PushBroadcastReceiverName".
-         If you used CN1ParsePushBroadcastReceiver, it would be "com.parse.CN1ParsePushBroadcastReceiver"
+         The following assumes that you use the customized "CN1ParsePushBroadcastReceiver"
+         If you used the default ParsePushBroadcastReceiver from the SDK, it would be "com.parse.ParsePushBroadcastReceiver"
 	-->
-    <receiver android:name="com.parse.ParsePushBroadcastReceiver"
+    <receiver android:name="com.parse.CN1ParsePushBroadcastReceiver"
     android:exported="false">
       <intent-filter>
         <action android:name="com.parse.push.intent.RECEIVE" />
