@@ -1,4 +1,4 @@
-Parse simplifies the process of configuring push notifications while giving app developers sufficient flexibility in creating an implementation that is customized to meet their app's requirements. However, it might be difficult to figure out where to start.  This page describes a reference push implementation. 
+Parse simplifies the process of configuring push notifications while giving app developers sufficient flexibility in creating an implementation that is customized to meet their app's requirements. This page describes a reference push implementation and in the process guides you through different design/implementation considerations that hopefully will help in providing some direction. 
 
 <!-- START doctoc generated TOC please keep comment here to allow auto update -->
 <!-- DON'T EDIT THIS SECTION, INSTEAD RE-RUN doctoc TO UPDATE -->
@@ -22,18 +22,18 @@ Parse simplifies the process of configuring push notifications while giving app 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
 
 # Reference Push Flow Diagram
-The following flowchart abstracts from the different platforms and defines a reference flow for responding to incoming push messages. 
+The following flowchart abstracts from the different platforms and defines a reference flow for handling incoming push messages. 
 
 ![parse4cn1 reference push flow](https://github.com/sidiabale/parse4cn1/wiki/res/Push-Notification-Reference-Flow.png)
 
-> Note that the above flow is a 'happy flow', i.e., it does not include error handling. However, it's important that you also consider error situations.
+> Note that the above flow is a 'happy flow', i.e., it does not include error handling. However, it's obviously important that you also consider error situations in your implementation.
 
 # The Parse4CN1 test app
-The parse4cn1 test app is a CN1 app (with an unpretty UI) that was always part of the parse4cn1 project for unit test purposes. It also features options to sending and handling push notifications in different app states. This is a very good way to better understand how the reference implementation that will be subsequently described works. 
+The parse4cn1 test app is a CN1 app (with an unpretty UI) that was always part of the parse4cn1 project for unit test purposes. It now also features options to sending and handling push notifications in different app states. This is a very good way to better understand how the reference implementation that will be subsequently described works. 
 
 The source code is available on Github. The [Main](https://github.com/sidiabale/parse4cn1/blob/master/test/CN1TestApp/src/com/parse4cn1/TestApp/Main.java) class and the [StateMachine](https://github.com/sidiabale/parse4cn1/blob/master/test/CN1TestApp/src/userclasses/StateMachine.java) class are particularly interesting w.r.t. push notifications.
 
-For your convenience, precompiled versions of this app are available for you to directly install and test. 
+For your convenience, precompiled versions of this app are available for you to directly install and test. The following are screenshots taken from the app on different platforms.
 
 ![ParseTestApp Android main page](https://github.com/sidiabale/parse4cn1/wiki/res/ParseTestApp-Android-Main-Page.jpg)
 
@@ -44,6 +44,8 @@ For your convenience, precompiled versions of this app are available for you to 
 ![Android push example](https://github.com/sidiabale/parse4cn1/wiki/res/ParseTestApp-Android-Push-Example.jpg)
 
 ![iOS push example](https://github.com/sidiabale/parse4cn1/wiki/res/ParseTestApp-iOS-Push-Example.jpg)
+
+Note that the 'Push opened (foreground)' message above is somewhat confusing. It actually is the case where the app is opened by clicking on a push notification _and_ the app is already in the foreground so the [IPushCallback.onAppOpenedViaPush()](http://sidiabale.github.io/parse4cn1/javadoc/com/parse4cn1/ParsePush.IPushCallback.html#onAppOpenedViaPush-ca.weblite.codename1.json.JSONObject-) can be invoked directly. In other cases, this information might be received by `ParsePush` while the app is not yet fully in foregound in which case the message will be buffered and it is the app's responsibility to check for this message and retrieve it via [ParsePush.isAppOpenedViaPushNotification()](http://sidiabale.github.io/parse4cn1/javadoc/com/parse4cn1/ParsePush.html#isAppOpenedViaPushNotification--) and [ParsePush.getPushDataUsedToOpenApp()](http://sidiabale.github.io/parse4cn1/javadoc/com/parse4cn1/ParsePush.html#getPushDataUsedToOpenApp--), respectively. That is the case in the very first Android screenshot above with the dialog titled 'App opened via push'.
 
 ![WP push example](https://github.com/sidiabale/parse4cn1/wiki/res/ParseTestApp-WP-Push-Example.jpg)
 
@@ -65,14 +67,15 @@ For debugging purposes, the log output of pars4cn1 (included special iOS logging
 * Windows Phone: Get the .xap [here](https://github.com/sidiabale/parse4cn1/wiki/push/binaries/Parse4CN1TestApp.xap) (you might get a deployment error 0x80070126. Not sure why it happens but the good news is that the app still installs and works so ignore it)
 * iOS: You need to compile the app with your own iOS certificate and provision profile to be able to run on your own test devices. See further instructions in the relevant section of the iOS setup guide [here](https://github.com/sidiabale/parse4cn1/wiki/Setting-Up-Push-For-iOS#compiling)
 
-> **Note:** These apps are hosted via a parse4cn1 test Parse backend project with free quota limitations. So if you intend to do extensive testing, please create your own Parse backend and recompile the app. Any abuse of this test project will not just affect you but everyone else that uses it so please be considerate in the number and frequency of your test push messages.
+> **Note:** This test app uses a test Parse backend project with free quota limitations. So if you intend to do extensive testing, please create your own Parse backend and recompile the app. Any abuse of this test project will not just affect you but everyone else that uses it so please be considerate in the number and frequency of your test push messages.
 
 # Reference Implementation
-The reference flow described above is demonstrated by a reference implementation in the [parse4cn1 test app]. This implementation is already covered in the parse4cn1 push [setup guides](https://github.com/sidiabale/parse4cn1/wiki/Push-Notifications-Overview#what-next) for the different platforms and will not be repeated here. Instead, this section identifies platform-specific implementations/difference w.r.t. the steps outlined in the reference flow. 
+The reference flow described above is demonstrated by a reference implementation in the parse4cn1 test app described in the previous section. This implementation is already covered in the parse4cn1 push [setup guides](https://github.com/sidiabale/parse4cn1/wiki/Push-Notifications-Overview#what-next) for the different platforms and will not be repeated here. Instead, this section identifies platform-specific implementations/difference w.r.t. the steps outlined in the reference flow. 
 
 > **Important:** 
-> 1. In the discussion that follows, unless otherwise stated explicitly, "scheduling of a notification" on ALL platforms only happens when the push payload contains an `alert` (or, in the case of Android, a `title`). Furthermore, on Windows Phone, hidden messages are not supported so messages without an `alert` (or `title`?) are never scheduled as notifications.
-> 2. This information is based on experience gained during implementing push notifications in the parse4cn1 test app and thus maybe be incomplete and in some respects even incorrect. If you notice any errors, please file an [issue](https://github.com/sidiabale/parse4cn1/issues/new) so that this page can be updated.
+>
+> 1. In the discussion that follows, unless otherwise stated explicitly, "scheduling of a notification" on ALL platforms only happens when the push payload contains an `alert` (or, in the case of Android/Windows Phone, a `title`). Furthermore, on Windows Phone, hidden messages are not supported so messages without an `alert` (or `title`) are completely 'lost' and never scheduled as notifications.
+> 2. This information in this section is based on experience gained during implementing push notifications in the parse4cn1 test app and thus may be incomplete or, in some respects, even incorrect. If you notice any errors, please file an [issue](https://github.com/sidiabale/parse4cn1/issues/new) so that this page can be updated.
 
 ## Push message received
 This section covers states (1), (2), (4) and (5) in the reference flow above.
@@ -104,7 +107,7 @@ user-defined = "my data"
 
 ```
 
-The received push message on Android is as follows. Notice that it includes a Parse-specific hash field that can safely be ignored by your app.
+The received push message on Android is as follows. Notice that it includes a Parse-specific `push-hash` field that can safely be ignored by your app.
 
 ```
 { 
@@ -140,7 +143,7 @@ The received push message on iOS is as follows:
 }
 ```
 
-It is desirable to have as much consistency in the payload delivered to the app as possible. As such, the [iOS utility class](https://github.com/sidiabale/parse4cn1/blob/master/native/ios/com_parse4cn1_nativeinterface_Utils.m) included in parse4cn1 and used in the reference implementation flattens any incoming push message to result in 
+It is desirable to have as much consistency in the payload delivered to the app as possible. As such, the [iOS utility class](https://github.com/sidiabale/parse4cn1/blob/master/native/ios/com_parse4cn1_nativeinterface_Utils.m) included in parse4cn1 and used in the reference implementation flattens any incoming push message to result in: 
 
 ```
 { 
@@ -176,23 +179,23 @@ Usually, it is logical to clear/update the badge icon when a push message is ope
 ## Push registration (failure)
 Since push registration is completely handled in native code on all platforms and is not triggered by explicit user request, the `ParsePush` does not include any method to register for push notifications.
 
-However, push notification registration might fail, in which case, it is very useful to be notified if registration fails. The [IPushCallback.onPushRegistrationFailed()](http://sidiabale.github.io/parse4cn1/javadoc/com/parse4cn1/ParsePush.IPushCallback.html#onPushRegistrationFailed-com.parse4cn1.ParseException-) exists for this purpose. Detecting push failure is basically a best effort guess on Android and Windows Phone since at the time of writing (October 2015), it is unclear how to exactly detect if push registration failed. On these platforms, the implementation simply reports failure if creating/saving the `ParseInstallation` fails. On iOS, there's an explicit `application didFailToRegisterForRemoteNotificationsWithError` callback for detecting push registration failure so this is used. Moreover, `ParseInstallation` creating failure is also reported.
+However, push notification registration might fail, in which case, it is very useful to be notified if registration fails. The [IPushCallback.onPushRegistrationFailed()](http://sidiabale.github.io/parse4cn1/javadoc/com/parse4cn1/ParsePush.IPushCallback.html#onPushRegistrationFailed-com.parse4cn1.ParseException-) exists for this purpose. Detecting push failure is basically a best effort guess on Android and Windows Phone since at the time of writing (October 2015), it is [unclear](https://groups.google.com/d/msg/parse-developers/tKO-TiDk27E/9avI-BNTAQAJ) how to exactly detect if push registration failed based on the API exposed by the Parse SDKs. On these platforms, the implementation simply reports failure if creating/saving the `ParseInstallation` fails. On iOS, there's an explicit `application didFailToRegisterForRemoteNotificationsWithError` callback for detecting push registration failure so this is used. Moreover, `ParseInstallation` creation failure is also reported.
 
 
 ## Discussion
 ### Consistently handling push messages
-As can be clearly seen from the above section, it is nearly impossible to consistently handle all push callback and `ParsePush` methods for retrieving buffered push data in exactly the same way on all platform due to differences in the platforms and the way the treat incoming push messages. Of course, in some cases, the implementation is simply a choice of the developer of the reference implementation.
-
-> Of course, if your need is basically being able to receive push messages and have your app opened when the messages are clicked, you do *not* need to implement the `IPushCallback` or use any of the `ParsePush` methods to handling buffered push messages.
+As can be clearly seen from the above section, it is nearly impossible to consistently handle all push callback and `ParsePush` methods for retrieving buffered push data in exactly the same way on all platform due to differences in the platforms and the way they handle incoming push messages. Of course, in some cases, the implementation is simply a choice of the developer of the reference implementation.
 
 It is up to each app developer to determine how to treat incoming push messages given the platforms of interest and their app requirements. The [parse4cn1 test app](#the-parse4cn1-test-app) illustrates a possible approach that can be broken down in two steps.
+
+> If your need is basically being able to receive push messages and have your app opened when the messages are clicked, you do *not* need to implement the `IPushCallback` or use any of the `ParsePush` methods to handling buffered push messages.
 
 #### Step 1: Check for buffered push messages in the `start()` CN1 lifecycle method
 
 Every CN1 app has a `start()` method in the main class. This seems like the best place to check for any buffered push messages. The following methods are provided for that purpose:
 
-* [ParsePush.isAppOpenedViaPushNotification()](http://sidiabale.github.io/parse4cn1/javadoc/com/parse4cn1/ParsePush.html#isAppOpenedViaPushNotification--)  and [ParsePush.getPushDataUsedToOpenApp()](http://sidiabale.github.io/parse4cn1/javadoc/com/parse4cn1/ParsePush.html#getPushDataUsedToOpenApp--) which related to app opening via push messages. It is solely the app's responsibility to correctly and consistently call [ParsePush.resetPushDataUsedToOpenApp()](http://sidiabale.github.io/parse4cn1/javadoc/com/parse4cn1/ParsePush.html#resetPushDataUsedToOpenApp--) after this data has been consumed to avoid false positives at a later time.
-*  [ParsePush.isUnprocessedPushDataAvailable()](http://sidiabale.github.io/parse4cn1/javadoc/com/parse4cn1/ParsePush.html#isUnprocessedPushDataAvailable--) and [ParsePush.getUnprocessedData()](http://sidiabale.github.io/parse4cn1/javadoc/com/parse4cn1/ParsePush.html#getUnprocessedPushData--) which relate to handling unprocessed (a.k.a. silent) push messages. It is solely the app's responsibility to correctly and consistently call [ParsePush.resetUnprocessedPushData()](http://sidiabale.github.io/parse4cn1/javadoc/com/parse4cn1/ParsePush.html#resetUnprocessedPushData--) after this data has been consumed to avoid false positives at a later time.
+* [ParsePush.isAppOpenedViaPushNotification()](http://sidiabale.github.io/parse4cn1/javadoc/com/parse4cn1/ParsePush.html#isAppOpenedViaPushNotification--)  and [ParsePush.getPushDataUsedToOpenApp()](http://sidiabale.github.io/parse4cn1/javadoc/com/parse4cn1/ParsePush.html#getPushDataUsedToOpenApp--) which relate to app opening via push messages. It is solely the app's responsibility to correctly and consistently call [ParsePush.resetPushDataUsedToOpenApp()](http://sidiabale.github.io/parse4cn1/javadoc/com/parse4cn1/ParsePush.html#resetPushDataUsedToOpenApp--) after this data has been consumed to avoid false positives at a later time.
+*  [ParsePush.isUnprocessedPushDataAvailable()](http://sidiabale.github.io/parse4cn1/javadoc/com/parse4cn1/ParsePush.html#isUnprocessedPushDataAvailable--) and [ParsePush.getUnprocessedData()](http://sidiabale.github.io/parse4cn1/javadoc/com/parse4cn1/ParsePush.html#getUnprocessedPushData--) which relate to handling unprocessed (a.k.a. silent) push messages. Again, it is solely the app's responsibility to correctly and consistently call [ParsePush.resetUnprocessedPushData()](http://sidiabale.github.io/parse4cn1/javadoc/com/parse4cn1/ParsePush.html#resetUnprocessedPushData--) after this data has been consumed to avoid false positives at a later time.
 
 #### Step 2: Implement the `IPushCallback` interface
 The choice of where to implement the [IPushCallback](http://sidiabale.github.io/parse4cn1/javadoc/com/parse4cn1/ParsePush.IPushCallback.html) interface methods is again up to the developer. This can be done in the same main class where `start()` is defined or somewhere else.
