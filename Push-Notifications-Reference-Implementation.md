@@ -41,15 +41,17 @@ The following are screenshots taken from the app on different platforms.
 <img src="https://github.com/sidiabale/parse4cn1/wiki/res/ParseTestApp-iOS-Main-Page.jpg" width="300" alt="ParseTestApp iOS main page" align="top">
 <img src="https://github.com/sidiabale/parse4cn1/wiki/res/ParseTestApp-WP-Main-Page.jpg" width="300" alt="ParseTestApp WP main page" align="top">
 
-The following screenshots illustrate handling of push messages on the different platforms.
+The following screenshots illustrate handling of push messages on the different platforms and in different states.
+
+* The screenshot from Android illustrates the case where the app is opened via a push notification but was not completely in the foreground when `ParsePush` received the push notification payload. As such, the payload was buffered. The app was subsequently able to check for and retrieve the push payload via [ParsePush.isAppOpenedViaPushNotification()](http://sidiabale.github.io/parse4cn1/javadoc/com/parse4cn1/ParsePush.html#isAppOpenedViaPushNotification--) and [ParsePush.getPushDataUsedToOpenApp()](http://sidiabale.github.io/parse4cn1/javadoc/com/parse4cn1/ParsePush.html#getPushDataUsedToOpenApp--), respectively.
+* The screenshot from iOS illustrates the case where the app is opened by clicking on a push notification _and_ the app is already in the foreground so the [IPushCallback.onAppOpenedViaPush()](http://sidiabale.github.io/parse4cn1/javadoc/com/parse4cn1/ParsePush.IPushCallback.html#onAppOpenedViaPush-ca.weblite.codename1.json.JSONObject-) was invoked directly. In this regard, the dialog box title 'Push opened (foreground)' is somewhat confusing. It could better be 'App opened via push (callback)' or something along that line.
+* The screenshot from Windows Phone illustrates the case where the app receives a push message while in the foreground.
 
 <img src="https://github.com/sidiabale/parse4cn1/wiki/res/ParseTestApp-Android-Main-Page.jpg" width="300" alt="Android push example" align="top">
 <img src="https://github.com/sidiabale/parse4cn1/wiki/res/ParseTestApp-iOS-Push-Example.jpg" width="300" alt="iOS push example" align="top">
 <img src="https://github.com/sidiabale/parse4cn1/wiki/res/ParseTestApp-WP-Push-Example.jpg" width="300" alt="WP push example" align="top">
 
-Note that the 'Push opened (foreground)' message above is somewhat confusing. It actually is the case where the app is opened by clicking on a push notification _and_ the app is already in the foreground so the [IPushCallback.onAppOpenedViaPush()](http://sidiabale.github.io/parse4cn1/javadoc/com/parse4cn1/ParsePush.IPushCallback.html#onAppOpenedViaPush-ca.weblite.codename1.json.JSONObject-) can be invoked directly. In other cases, this information might be received by `ParsePush` while the app is not yet fully in foregound in which case the message will be buffered and it is the app's responsibility to check for this message and retrieve it via [ParsePush.isAppOpenedViaPushNotification()](http://sidiabale.github.io/parse4cn1/javadoc/com/parse4cn1/ParsePush.html#isAppOpenedViaPushNotification--) and [ParsePush.getPushDataUsedToOpenApp()](http://sidiabale.github.io/parse4cn1/javadoc/com/parse4cn1/ParsePush.html#getPushDataUsedToOpenApp--), respectively. That is the case in the very first Android screenshot above with the dialog titled 'App opened via push'.
-
-For debugging purposes, the log output of pars4cn1 (included special iOS logging since setting up push on iOS is by far the trickiest) is included in the app as illustrated below.
+For debugging purposes, the log output of pars4cn1 is included in the app as illustrated below. Note that iOS includes additional (debug) logging since setting up push on iOS is by far the trickiest especially figuring out the application state when a push message is received/opened.
 
 <img src="https://github.com/sidiabale/parse4cn1/wiki/res/ParseTestApp-Android-Log-Output.jpg" width="300" alt="Android logging" align="top">
 <img src="https://github.com/sidiabale/parse4cn1/wiki/res/ParseTestApp-iOS-Log-Output.jpg" width="300" alt="iOS logging" align="top">
@@ -65,8 +67,8 @@ For debugging purposes, the log output of pars4cn1 (included special iOS logging
 For your convenience, precompiled versions of this app are available for you to directly install and test. 
 
 * Android: Get the .apk [here](https://github.com/sidiabale/parse4cn1/wiki/push/binaries/Parse4CN1TestApp.apk)
-* Windows Phone: Get the .xap [here](https://github.com/sidiabale/parse4cn1/wiki/push/binaries/Parse4CN1TestApp.xap) (you might get a deployment error 0x80070126. Not sure why it happens but the good news is that the app still installs and works so ignore it)
-* iOS: You need to compile the app with your own iOS certificate and provision profile to be able to run on your own test devices. See further instructions in the relevant section of the iOS setup guide [here](https://github.com/sidiabale/parse4cn1/wiki/Setting-Up-Push-For-iOS#compiling)
+* Windows Phone: Get the .xap [here].(https://github.com/sidiabale/parse4cn1/wiki/push/binaries/Parse4CN1TestApp.xap) (you might get a deployment error 0x80070126. Not sure why it happens but the good news is that the app still installs and works so ignore it).
+* iOS: You need to compile the app with your own iOS certificate and provision profile to be able to run on your own test devices. See further instructions in the relevant section of the iOS setup guide [here](https://github.com/sidiabale/parse4cn1/wiki/Setting-Up-Push-For-iOS#compiling).
 
 > **Note:** This test app uses a test Parse backend project with free quota limitations. So if you intend to do extensive testing, please create your own Parse backend and recompile the app. Any abuse of this test project will not just affect you but everyone else that uses it so please be considerate in the number and frequency of your test push messages.
 
