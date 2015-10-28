@@ -6,6 +6,9 @@ Parse simplifies the process of configuring push notifications while giving app 
 
 - [Reference Push Flow Diagram](#reference-push-flow-diagram)
 - [The Parse4CN1 test app](#the-parse4cn1-test-app)
+  - [Screenshots](#screenshots)
+  - [Executables](#executables)
+  - [Source code](#source-code)
 - [Reference Implementation](#reference-implementation)
   - [Push message received](#push-message-received)
     - [A note on 'secret' push messages](#a-note-on-secret-push-messages)
@@ -31,43 +34,45 @@ The following flowchart abstracts from the different platforms and defines a ref
 # The Parse4CN1 test app
 The parse4cn1 test app is a CN1 app (with an unpretty UI) that was always part of the parse4cn1 project for unit test purposes. It now also features options to sending and handling push notifications in different app states. This is a very good way to better understand how the reference implementation that will be subsequently described works. 
 
-The source code is available on Github. The [Main](https://github.com/sidiabale/parse4cn1/blob/master/test/CN1TestApp/src/com/parse4cn1/TestApp/Main.java) class and the [StateMachine](https://github.com/sidiabale/parse4cn1/blob/master/test/CN1TestApp/src/userclasses/StateMachine.java) class are particularly interesting w.r.t. push notifications.
+## Screenshots
+The following are screenshots taken from the app on different platforms.
 
-For your convenience, precompiled versions of this app are available for you to directly install and test. The following are screenshots taken from the app on different platforms.
+<img src="https://github.com/sidiabale/parse4cn1/wiki/res/ParseTestApp-Android-Push-Example.jpg" width="300" alt="ParseTestApp Android main page" align="top">
+<img src="https://github.com/sidiabale/parse4cn1/wiki/res/ParseTestApp-iOS-Main-Page.jpg" width="300" alt="ParseTestApp iOS main page" align="top">
+<img src="https://github.com/sidiabale/parse4cn1/wiki/res/ParseTestApp-WP-Main-Page.jpg" width="300" alt="ParseTestApp WP main page" align="top">
 
-![ParseTestApp Android main page](https://github.com/sidiabale/parse4cn1/wiki/res/ParseTestApp-Android-Main-Page.jpg)
+The following screenshots illustrate handling of push messages on the different platforms.
 
-![ParseTestApp iOS main page](https://github.com/sidiabale/parse4cn1/wiki/res/ParseTestApp-iOS-Main-Page.jpg)
-
-![ParseTestApp WP main page](https://github.com/sidiabale/parse4cn1/wiki/res/ParseTestApp-WP-Main-Page.jpg)
-
-![Android push example](https://github.com/sidiabale/parse4cn1/wiki/res/ParseTestApp-Android-Push-Example.jpg)
-
-![iOS push example](https://github.com/sidiabale/parse4cn1/wiki/res/ParseTestApp-iOS-Push-Example.jpg)
+<img src="https://github.com/sidiabale/parse4cn1/wiki/res/ParseTestApp-Android-Main-Page.jpg" width="300" alt="Android push example" align="top">
+<img src="https://github.com/sidiabale/parse4cn1/wiki/res/ParseTestApp-iOS-Push-Example.jpg" width="300" alt="iOS push example" align="top">
+<img src="https://github.com/sidiabale/parse4cn1/wiki/res/ParseTestApp-WP-Push-Example.jpg" width="300" alt="WP push example" align="top">
 
 Note that the 'Push opened (foreground)' message above is somewhat confusing. It actually is the case where the app is opened by clicking on a push notification _and_ the app is already in the foreground so the [IPushCallback.onAppOpenedViaPush()](http://sidiabale.github.io/parse4cn1/javadoc/com/parse4cn1/ParsePush.IPushCallback.html#onAppOpenedViaPush-ca.weblite.codename1.json.JSONObject-) can be invoked directly. In other cases, this information might be received by `ParsePush` while the app is not yet fully in foregound in which case the message will be buffered and it is the app's responsibility to check for this message and retrieve it via [ParsePush.isAppOpenedViaPushNotification()](http://sidiabale.github.io/parse4cn1/javadoc/com/parse4cn1/ParsePush.html#isAppOpenedViaPushNotification--) and [ParsePush.getPushDataUsedToOpenApp()](http://sidiabale.github.io/parse4cn1/javadoc/com/parse4cn1/ParsePush.html#getPushDataUsedToOpenApp--), respectively. That is the case in the very first Android screenshot above with the dialog titled 'App opened via push'.
 
-![WP push example](https://github.com/sidiabale/parse4cn1/wiki/res/ParseTestApp-WP-Push-Example.jpg)
-
 For debugging purposes, the log output of pars4cn1 (included special iOS logging since setting up push on iOS is by far the trickiest) is included in the app as illustrated below.
 
+<img src="https://github.com/sidiabale/parse4cn1/wiki/res/ParseTestApp-Android-Log-Output.jpg" width="300" alt="Android logging" align="top">
+<img src="https://github.com/sidiabale/parse4cn1/wiki/res/ParseTestApp-iOS-Log-Output.jpg" width="300" alt="iOS logging" align="top">
+<img src="https://github.com/sidiabale/parse4cn1/wiki/res/ParseTestApp-WP-Log-Output.jpg" width="300" alt="WP logging" align="top">
+
+<!-- 
 ![Android log tab](https://github.com/sidiabale/parse4cn1/wiki/res/ParseTestApp-Android-Logging-Tab.jpg)
-
-![Android logging](https://github.com/sidiabale/parse4cn1/wiki/res/ParseTestApp-Android-Log-Output.jpg)
-
-
-
-![iOS logging](https://github.com/sidiabale/parse4cn1/wiki/res/ParseTestApp-iOS-Log-Output.jpg)
-
 ![WP log tab](https://github.com/sidiabale/parse4cn1/wiki/res/ParseTestApp-WP-Logging-Tab.jpg)
+-->
 
-![WP logging](https://github.com/sidiabale/parse4cn1/wiki/res/ParseTestApp-WP-Log-Output.jpg)
+## Executables
+
+For your convenience, precompiled versions of this app are available for you to directly install and test. 
 
 * Android: Get the .apk [here](https://github.com/sidiabale/parse4cn1/wiki/push/binaries/Parse4CN1TestApp.apk)
 * Windows Phone: Get the .xap [here](https://github.com/sidiabale/parse4cn1/wiki/push/binaries/Parse4CN1TestApp.xap) (you might get a deployment error 0x80070126. Not sure why it happens but the good news is that the app still installs and works so ignore it)
 * iOS: You need to compile the app with your own iOS certificate and provision profile to be able to run on your own test devices. See further instructions in the relevant section of the iOS setup guide [here](https://github.com/sidiabale/parse4cn1/wiki/Setting-Up-Push-For-iOS#compiling)
 
 > **Note:** This test app uses a test Parse backend project with free quota limitations. So if you intend to do extensive testing, please create your own Parse backend and recompile the app. Any abuse of this test project will not just affect you but everyone else that uses it so please be considerate in the number and frequency of your test push messages.
+
+## Source code
+
+The source code is available on Github. The [Main](https://github.com/sidiabale/parse4cn1/blob/master/test/CN1TestApp/src/com/parse4cn1/TestApp/Main.java) class and the [StateMachine](https://github.com/sidiabale/parse4cn1/blob/master/test/CN1TestApp/src/userclasses/StateMachine.java) class are particularly interesting with respect to push notifications.
 
 # Reference Implementation
 The reference flow described above is demonstrated by a reference implementation in the parse4cn1 test app described in the previous section. This implementation is already covered in the parse4cn1 push [setup guides](https://github.com/sidiabale/parse4cn1/wiki/Push-Notifications-Overview#what-next) for the different platforms and will not be repeated here. Instead, this section identifies platform-specific implementations/difference w.r.t. the steps outlined in the reference flow. 
