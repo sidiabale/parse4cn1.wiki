@@ -113,6 +113,10 @@ Register the push service and broadcast receivers by adding the following to the
       </intent-filter>
     </receiver>
 
+Here's a comment-free, line break-free version of the code above that you can directly add to the build hint (of course, after changing the necessary parameters as mentioned above, if applicable):
+
+    <service android:name="com.parse.PushService" />  <receiver android:name="com.parse.ParseBroadcastReceiver">   <intent-filter>     <action android:name="android.intent.action.BOOT_COMPLETED" />     <action android:name="android.intent.action.USER_PRESENT" />   </intent-filter> </receiver>  <receiver android:name="com.parse.CN1ParsePushBroadcastReceiver" android:exported="false">   <intent-filter>     <action android:name="com.parse.push.intent.RECEIVE" />     <action android:name="com.parse.push.intent.DELETE" />     <action android:name="com.parse.push.intent.OPEN" />   </intent-filter> </receiver>  <receiver android:name="com.parse.GcmBroadcastReceiver" android:permission="com.google.android.c2dm.permission.SEND">   <intent-filter>     <action android:name="com.google.android.c2dm.intent.RECEIVE" />     <action android:name="com.google.android.c2dm.intent.REGISTRATION" />     <category android:name="your.app.package.name" />   </intent-filter> </receiver>
+
 ### Set the required permissions
 
 Add the following permissions required for Parse push to the AndroidManifest.xml via the  `android.xpermissions` build hint
@@ -131,6 +135,10 @@ Add the following permissions required for Parse push to the AndroidManifest.xml
     <permission android:protectionLevel="signature"
         android:name="your.app.package.name.permission.C2D_MESSAGE" />
     <uses-permission android:name="your.app.package.name.permission.C2D_MESSAGE" />
+
+Here's a comment-free, line break-free version of the code above that you can directly add to the build hint (of course, after changing "your.app.package.name" as mentioned above):
+
+    <uses-permission android:name="android.permission.INTERNET" /> <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" /> <uses-permission android:name="android.permission.WAKE_LOCK" /> <uses-permission android:name="android.permission.VIBRATE" /> <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" /> <uses-permission android:name="android.permission.GET_ACCOUNTS" /> <uses-permission android:name="com.google.android.c2dm.permission.RECEIVE" /> <permission android:protectionLevel="signature"     android:name="your.app.package.name.permission.C2D_MESSAGE" /> <uses-permission android:name="your.app.package.name.permission.C2D_MESSAGE" />
 
 ## Implement app logic for processing incoming push messages
 
