@@ -19,7 +19,7 @@ This page describes how to set up push notifications for Android in a CodenameOn
   - [Implement app logic for processing incoming push messages](#implement-app-logic-for-processing-incoming-push-messages)
   - [Compile and run](#compile-and-run)
   - [Troubleshooting](#troubleshooting)
-    - [1. ParseInstallation created in Parse dashboard but push messages not being received](#1-parseinstallation-created-in-parse-dashboard-but-push-messages-not-being-received)
+    - [1. Unable to receive push messages](#1-unable-to-receive-push-messages)
   - [Useful links](#useful-links)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
@@ -155,10 +155,15 @@ You're done. Compile your app, deploy to a (real) device, send a push notificati
   * Check out the troubleshooting and links sections below for more tips
 
 ## Troubleshooting
-### 1. ParseInstallation created in Parse dashboard but push messages not being received
+### 1. Unable to receive push messages ###
+If you are unable to receive push messages, there are a few troubleshooting steps you can take:
 
-* Confirm that the installation object has non-empty `deviceToken` and `installationId` fields and that `pushType=gcm` and `deviceType=android`. Moreover, fields `appIdentifier` (=packageName) and `appName` should be filled with expected values from your CN1 app's settings. 
-* If any of the above fields is missing, it is most likely the case that you have a typo in one of your build hints. Double- and triple-check your build hints!
+1. Is your installation being created? Check this on the Parse.com dashboard.
+2. If the installation is created:
+  * Confirm that the installation object has non-empty `deviceToken` and `installationId` fields and that `pushType=gcm` and `deviceType=android`. Moreover, fields `appIdentifier` (=packageName) and `appName` should be filled with expected values from your CN1 app's settings. 
+  * If any of the above fields is missing, it is most likely the case that you have a typo in one of your build hints. Double- and triple-check your build hints!
+
+3. If these don't help, try googling or asking on the Parse discussion [forum](https://groups.google.com/forum/#!forum/parse-developers) or if you think it's a parse4cn1 issue, create a [ticket](https://github.com/sidiabale/parse4cn1/issues/new) in Github.
 
 ## Useful links
  * CN1 build hints: http://www.codenameone.com/advanced-build.html
