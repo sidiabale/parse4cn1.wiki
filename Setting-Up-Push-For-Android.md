@@ -158,7 +158,7 @@ You're done. Compile your app, deploy to a (real) device, send a push notificati
 ### 1. Unable to receive push messages ###
 If you are unable to receive push messages, there are a few troubleshooting steps you can take:
 
-1. Is your installation being created? Check this on the Parse.com dashboard.
+1. Is your installation being created? Check this on the Parse.com [dashboard](https://www.parse.com/apps).
 2. If the installation is created:
   * Confirm that the installation object has non-empty `deviceToken` and `installationId` fields and that `pushType=gcm` and `deviceType=android`. Moreover, fields `appIdentifier` (=packageName) and `appName` should be filled with expected values from your CN1 app's settings. 
   * If any of the above fields is missing, it is most likely the case that you have a typo in one of your build hints. Double- and triple-check your build hints!
