@@ -110,6 +110,6 @@ Not sure what exactly caused it but it appears to be fixed now by explicitly inc
 ### 2. Unable to receive push messages ###
 If you are unable to receive push messages, there are a few troubleshooting steps you can take:
 
-1. Is your installation being created? Check this on the Parse.com dashboard.
+1. Is your installation being created? Check this on the Parse.com [dashboard](https://www.parse.com/apps).
 2. If the installation is created, is the field `deviceUris` filled? If it's not, you most likely failed to enable push capabilities as explained [above](#enable-push-notification-capability).
 3. If these don't help, try googling or asking on the Parse discussion [forum](https://groups.google.com/forum/#!forum/parse-developers) or if you think it's a parse4cn1 issue, create a [ticket](https://github.com/sidiabale/parse4cn1/issues/new) in Github.
