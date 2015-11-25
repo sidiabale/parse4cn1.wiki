@@ -157,8 +157,8 @@ You're done. Compile your app, deploy to a (real) device, send a push notificati
 ## Troubleshooting
 ### 1. ParseInstallation created in Parse dashboard but push messages not being received
 
-* Confirm that the installation object has non-empty `deviceToken` and `installationId` fields and that the `pushType` (=gcm). Moreover, fields `appIdentifier` (=packageName), `appName` and `deviceType` (=android) should all be filled with expected values from your app's settings. 
-* If any of the above fields is missing, it is most likely the case that you have a typo in one of your build hints. Doublecheck your build hints.
+* Confirm that the installation object has non-empty `deviceToken` and `installationId` fields and that `pushType=gcm` and `deviceType=android`. Moreover, fields `appIdentifier` (=packageName) and `appName` should be filled with expected values from your CN1 app's settings. 
+* If any of the above fields is missing, it is most likely the case that you have a typo in one of your build hints. Double- and triple-check your build hints!
 
 ## Useful links
  * CN1 build hints: http://www.codenameone.com/advanced-build.html
