@@ -18,6 +18,8 @@ This page describes how to set up push notifications for Android in a CodenameOn
     - [Set the required permissions](#set-the-required-permissions)
   - [Implement app logic for processing incoming push messages](#implement-app-logic-for-processing-incoming-push-messages)
   - [Compile and run](#compile-and-run)
+  - [Troubleshooting](#troubleshooting)
+    - [1. ParseInstallation created in Parse dashboard but push messages not being received](#1-parseinstallation-created-in-parse-dashboard-but-push-messages-not-being-received)
   - [Useful links](#useful-links)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
@@ -107,15 +109,15 @@ Register the push service and broadcast receivers by adding the following to the
         <action android:name="com.google.android.c2dm.intent.RECEIVE" />
         <action android:name="com.google.android.c2dm.intent.REGISTRATION" />
         <!--
-         IMPORTANT: Change "your.app.package.name" to match your app's package name.
+         IMPORTANT: Change "<your.app.package.name>" to match your app's package name.
 		-->
-        <category android:name="your.app.package.name" />
+        <category android:name="<your.app.package.name>" />
       </intent-filter>
     </receiver>
 
 Here's a comment-free, line break-free version of the code above that you can directly add to the build hint (of course, after changing the necessary parameters as mentioned above, if applicable):
 
-    <service android:name="com.parse.PushService" />  <receiver android:name="com.parse.ParseBroadcastReceiver">   <intent-filter>     <action android:name="android.intent.action.BOOT_COMPLETED" />     <action android:name="android.intent.action.USER_PRESENT" />   </intent-filter> </receiver>  <receiver android:name="com.parse.CN1ParsePushBroadcastReceiver" android:exported="false">   <intent-filter>     <action android:name="com.parse.push.intent.RECEIVE" />     <action android:name="com.parse.push.intent.DELETE" />     <action android:name="com.parse.push.intent.OPEN" />   </intent-filter> </receiver>  <receiver android:name="com.parse.GcmBroadcastReceiver" android:permission="com.google.android.c2dm.permission.SEND">   <intent-filter>     <action android:name="com.google.android.c2dm.intent.RECEIVE" />     <action android:name="com.google.android.c2dm.intent.REGISTRATION" />     <category android:name="your.app.package.name" />   </intent-filter> </receiver>
+    <service android:name="com.parse.PushService" />  <receiver android:name="com.parse.ParseBroadcastReceiver">   <intent-filter>     <action android:name="android.intent.action.BOOT_COMPLETED" />     <action android:name="android.intent.action.USER_PRESENT" />   </intent-filter> </receiver>  <receiver android:name="com.parse.CN1ParsePushBroadcastReceiver" android:exported="false">   <intent-filter>     <action android:name="com.parse.push.intent.RECEIVE" />     <action android:name="com.parse.push.intent.DELETE" />     <action android:name="com.parse.push.intent.OPEN" />   </intent-filter> </receiver>  <receiver android:name="com.parse.GcmBroadcastReceiver" android:permission="com.google.android.c2dm.permission.SEND">   <intent-filter>     <action android:name="com.google.android.c2dm.intent.RECEIVE" />     <action android:name="com.google.android.c2dm.intent.REGISTRATION" />     <category android:name="<your.app.package.name>" />   </intent-filter> </receiver>
 
 ### Set the required permissions
 
@@ -129,16 +131,16 @@ Add the following permissions required for Parse push to the AndroidManifest.xml
     <uses-permission android:name="android.permission.GET_ACCOUNTS" />
     <uses-permission android:name="com.google.android.c2dm.permission.RECEIVE" />
     <!--
-      IMPORTANT: Change "your.app.package.name" in the lines below
+      IMPORTANT: Change "<your.app.package.name>" in the lines below
       to match your app's package name.
     -->
     <permission android:protectionLevel="signature"
-        android:name="your.app.package.name.permission.C2D_MESSAGE" />
-    <uses-permission android:name="your.app.package.name.permission.C2D_MESSAGE" />
+        android:name="<your.app.package.name>.permission.C2D_MESSAGE" />
+    <uses-permission android:name="<your.app.package.name>.permission.C2D_MESSAGE" />
 
 Here's a comment-free, line break-free version of the code above that you can directly add to the build hint (of course, after changing "your.app.package.name" as mentioned above):
 
-    <uses-permission android:name="android.permission.INTERNET" /> <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" /> <uses-permission android:name="android.permission.WAKE_LOCK" /> <uses-permission android:name="android.permission.VIBRATE" /> <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" /> <uses-permission android:name="android.permission.GET_ACCOUNTS" /> <uses-permission android:name="com.google.android.c2dm.permission.RECEIVE" /> <permission android:protectionLevel="signature"     android:name="your.app.package.name.permission.C2D_MESSAGE" /> <uses-permission android:name="your.app.package.name.permission.C2D_MESSAGE" />
+    <uses-permission android:name="android.permission.INTERNET" /> <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" /> <uses-permission android:name="android.permission.WAKE_LOCK" /> <uses-permission android:name="android.permission.VIBRATE" /> <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" /> <uses-permission android:name="android.permission.GET_ACCOUNTS" /> <uses-permission android:name="com.google.android.c2dm.permission.RECEIVE" /> <permission android:protectionLevel="signature"     android:name="<your.app.package.name>.permission.C2D_MESSAGE" /> <uses-permission android:name="<your.app.package.name.permission>.C2D_MESSAGE" />
 
 ## Implement app logic for processing incoming push messages
 
@@ -150,7 +152,13 @@ You're done. Compile your app, deploy to a (real) device, send a push notificati
   * Review the steps above for possible mistakes
   * Compare your implementation with that in the [parse4cn1 test app](https://github.com/sidiabale/parse4cn1/wiki/Push-Notifications-Reference-Implementation#the-parse4cn1-test-app) (an apk is already available for direct installation and testing)
   * Debug via adb to see the device logging which might contain useful information
-  * Check out the links below for more details
+  * Check out the troubleshooting and links sections below for more tips
+
+## Troubleshooting
+### 1. ParseInstallation created in Parse dashboard but push messages not being received
+
+* Confirm that the installation object has non-empty `deviceToken` and `installationId` fields and that the `pushType` (=gcm). Moreover, fields `appIdentifier` (=packageName), `appName` and `deviceType` (=android) should all be filled with expected values from your app's settings. 
+* If any of the above fields is missing, it is most likely the case that you have a typo in one of your build hints. Doublecheck your build hints.
 
 ## Useful links
  * CN1 build hints: http://www.codenameone.com/advanced-build.html
