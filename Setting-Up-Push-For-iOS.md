@@ -27,7 +27,7 @@ This page describes how to set up push notifications for iOS in a CodenameOne ap
       - [(Optional) Enabling remote notifications background mode](#optional-enabling-remote-notifications-background-mode)
     - [Implementing app logic for processing incoming push messages](#implementing-app-logic-for-processing-incoming-push-messages)
   - [Compiling and running](#compiling-and-running)
-  - [Troubleshooting](#troubleshooting)
+  - [Troubleshooting](#troubleshooting-1)
     - [1. App installation fails with "no valid 'aps-environment' entitlement string found for application" error](#1-app-installation-fails-with-no-valid-aps-environment-entitlement-string-found-for-application-error)
     - [2. Unable to receive push messages](#2-unable-to-receive-push-messages)
   - [Useful links](#useful-links)
