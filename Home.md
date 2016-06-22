@@ -9,7 +9,7 @@
 Welcome to the parse4cn1 wiki!
 
 # Useful links #
-* [Library Info](https://github.com/sidiabale/parse4cn1#parse4cn1---codename-one-library-for-parse)
+* [Library Info](https://github.com/sidiabale/parse4cn1#parse4cn1---codename-one-library-for-parsecom--and-parse-server)
 * [Javadoc](http://sidiabale.github.io/parse4cn1/javadoc/)
 * [Usage Examples](https://github.com/sidiabale/parse4cn1/wiki/Usage-Examples)
 * [All about Push Notifications](https://github.com/sidiabale/parse4cn1/wiki/Push-Notifications-Overview)
