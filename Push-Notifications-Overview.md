@@ -1,3 +1,5 @@
+# **The information described here only applies to parse.com hosted app as push notification support for the open source Parse Server is NOT yet implemented in parse4cn1!**
+
 This page describes how to set your CodenameOne app up to use push notification services provided by Parse. Parse simplifies the process of configuring push notifications while giving app developers sufficient flexibility in creating an implementation that is customized to meet their app's requirements. Parse4CN1 now exposes this power to CN1 apps!
 
 <!-- START doctoc generated TOC please keep comment here to allow auto update -->

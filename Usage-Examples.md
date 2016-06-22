@@ -57,7 +57,9 @@
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
 
 # Introduction #
-This page illustrates how to use parse4cn1. For consistency, these examples mimic those provided in the [REST API documentation](https://www.parse.com/docs/rest) whenever possible.
+This page illustrates how to use parse4cn1. For consistency, these examples mimic those provided in the [REST API documentation](https://www.parse.com/docs/rest) whenever possible. 
+
+**Note that it is possible that some functionality described here is not yet available in the open source Parse Server! See [known issues with Parse Server](https://github.com/sidiabale/parse4cn1#parse-server-known-issues) for more info.**
 
 * * *
 # Initialization #
@@ -71,11 +73,16 @@ public class StateMachine extends StateMachineBase {
      * the constructor/class scope to avoid race conditions
      */
     protected void initVars(Resources res) {
-         Parse.initialize(APP_ID, APP_REST_API_ID);
+         Parse.initialize(API_ENDPOINT, APP_ID, APP_REST_API_ID);
     }
 
 }
 ```
+
+Note that with the migration to Parse server:
+
+* `API_ENDPOINT` is the URL of your Parse backend. 
+* `APP_REST_API_ID` is optional and can be null.
 
 * * *
 # Objects #
