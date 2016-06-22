@@ -1,5 +1,6 @@
-Parse simplifies the process of configuring push notifications while giving app developers sufficient flexibility in creating an implementation that is customized to meet their app's requirements. This page describes a reference push implementation and in the process guides you through different design/implementation considerations that hopefully will help in providing some direction. 
+# **The information described here only applies to parse.com hosted app as push notification support for the open source Parse Server is NOT yet implemented in parse4cn1!**
 
+Parse simplifies the process of configuring push notifications while giving app developers sufficient flexibility in creating an implementation that is customized to meet their app's requirements. This page describes a reference push implementation and in the process guides you through different design/implementation considerations that hopefully will help in providing some direction. 
 <!-- START doctoc generated TOC please keep comment here to allow auto update -->
 <!-- DON'T EDIT THIS SECTION, INSTEAD RE-RUN doctoc TO UPDATE -->
 

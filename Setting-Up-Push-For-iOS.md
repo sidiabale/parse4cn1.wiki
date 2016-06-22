@@ -1,3 +1,5 @@
+# **The information described here only applies to parse.com hosted app as push notification support for the open source Parse Server is NOT yet implemented in parse4cn1!**
+
 This page describes how to set up push notifications for iOS in a CodenameOne app using push services provided by Parse.
 
 > Note: This solution is not compatible with push notifications provided by CodenameOne. **Make sure that the `includePush` build hint is set to `false` (`ios.includePush=false`)!**
