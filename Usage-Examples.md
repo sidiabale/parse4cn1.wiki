@@ -85,7 +85,7 @@ public class StateMachine extends StateMachineBase {
      * the constructor/class scope to avoid race conditions
      */
     protected void initVars(Resources res) {
-         Parse.initialize(API_ENDPOINT, APP_ID, APP_REST_API_ID);
+         Parse.initialize(API_ENDPOINT, APP_ID, CLIENT_KEY);
     }
 
 }
@@ -94,7 +94,7 @@ public class StateMachine extends StateMachineBase {
 Note that with the migration to Parse server:
 
 * `API_ENDPOINT` is the URL of your Parse backend. 
-* `APP_REST_API_ID` is optional and can be null.
+* `CLIENT_KEY` is optional and can be null.
 
 * * *
 # Objects #
