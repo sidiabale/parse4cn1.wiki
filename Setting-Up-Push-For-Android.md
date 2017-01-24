@@ -7,6 +7,7 @@ This page describes how to set up push notifications for Android in a CodenameOn
 
 
 - [Setting up Push for Android](#setting-up-push-for-android)
+  - [Obtain a GCM sender ID](#obtain-a-gcm-sender-id)
   - [Initialize the Parse SDK](#initialize-the-parse-sdk)
     - [Create an Application class](#create-an-application-class)
       - [Case 1: No existing application class](#case-1-no-existing-application-class)
