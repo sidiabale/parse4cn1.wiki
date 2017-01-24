@@ -1,4 +1,4 @@
-# **The information described here only applies to parse.com hosted apps as push notification support for the open source Parse Server is NOT yet implemented in parse4cn1!**
+# **The information described here only applies to parse.com hosted apps as push notification support for Windows Phone was not yet supported at the time of writing (January 2017) in the open source Parse Server. As such, it is also not available via parse4cn1!**
 
 This page describes how to set up push notifications for Windows Phone in a CodenameOne app using push services provided by Parse.
 

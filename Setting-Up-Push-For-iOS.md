@@ -1,5 +1,3 @@
-# **The information described here only applies to parse.com hosted apps as push notification support for the open source Parse Server is NOT yet implemented in parse4cn1!**
-
 This page describes how to set up push notifications for iOS in a CodenameOne app using push services provided by Parse.
 
 > Note: This solution is not compatible with push notifications provided by CodenameOne. **Make sure that the `includePush` build hint is set to `false` (`ios.includePush=false`)!**
@@ -38,7 +36,7 @@ This page describes how to set up push notifications for iOS in a CodenameOne ap
 
 # Setting up Push for iOS 
 
-Setting up Push notifications via Parse for iOS is not as straightforward as for Android or Windows Phone. However, if you carefully follow the steps outlined here, you'd be up and running in no time. Parse4CN1 already includes the Parse iOS native SDK so all that needs to be done is to configure **your cn1 app** so that it can use this SDK. This is achieved using cn1 build hints. However, first things first: Your iOS certificates need to be in place.
+Setting up Push notifications via Parse for iOS is not as straightforward as for Android. However, if you carefully follow the steps outlined here, you'd be up and running in no time. This is achieved using cn1 build hints. However, first things first: Your iOS certificates need to be in place.
 
 ## Backend side
 ### Generating iOS 'resources' (certificates, provisioning profiles, app ID, etc.)
@@ -52,7 +50,7 @@ You'll need the following iOS 'resources':
  4. iOS Provisioning Profiles (`.mobileprovision` files; one for debug and another for release)
 
 #### Generating iOS certificates manually using Parse's tutorial
-Parse also provides a step-by-step tutorial that you can follows [here](https://parse.com/tutorials/ios-push-notifications) to generate all the required resources manually. These are covered in steps 1 and 2 of the tutorial.
+Parse also provides a step-by-step tutorial that you can follows [here](https://github.com/ParsePlatform/PushTutorial/blob/master/iOS/README.md#1-creating-the-ssl-certificate) to generate all the required resources manually. These are covered in steps 1 and 2 of the tutorial.
 
 Some things to bear in mind if you follow the above tutorial:
 
@@ -61,7 +59,7 @@ Some things to bear in mind if you follow the above tutorial:
   * However, if you still want to generate your ceritificates manually (it's not that hard though you'd need a Mac), bear in mind that CN1 expects you to select both the public and private keys when exporting your .p12 files. See item 2 under section 'iOS Code Signing Fail Checklist' on [the CN1 signing page](http://www.codenameone.com/manual/signing.html) for more details.
 
 #### Generation (some of) the iOS certificates automatically using CN1's iOS wizard
-Of course, there's the [CodenameOne iOS wizard](http://www.codenameone.com/blog/ios-certificate-wizard.html) that enables automated creation of some of these resources. At the time of writing (September 2015), it is possible to use to use the CN1 iOS wizard to generate Resources 1, 3 and 4 even for free CN1 users. However, you'll need to generate your Push SSL certificates (i.e. Resource 2) yourself if you don't already have them or a CN1 subscription that allows the wizard to generate them for you. For this, you need a Mac and you can follow the Parse iOS tutorial referenced above.
+Of course, there's the [CodenameOne iOS wizard](http://www.codenameone.com/blog/ios-certificate-wizard.html) that enables automated creation of some of these resources. At the time of writing (January 2017), it is possible to use to use the CN1 iOS wizard to generate Resources 1, 3 and 4 even for free CN1 users. However, you'll need to generate your Push SSL certificates (i.e. Resource 2) yourself if you don't already have them or a CN1 subscription that allows the wizard to generate them for you. For this, you need a Mac and you can follow the Parse iOS tutorial referenced above.
 
 #### Other options
 * There are numerous resources online for setting up an app for iOS push notifications; just google if you need help.
@@ -75,21 +73,24 @@ Here are some useful links for problems that you might face when manually creati
 
 ### Uploading the Apple Push Notification SSL Certificates to Parse
 
-Follow the instructions in Section 3. 'Configuring the Parse App' of the Parse [iOS tutorial](https://parse.com/tutorials/ios-push-notifications) to upload your push notification SSL certificate (Resource 2) from the previous section. You're now set for the app-side work. Hang on, we're almost there...
+Follow the instructions in Section 3. 'Configuring the Parse App' of the Parse [iOS tutorial](https://github.com/ParsePlatform/PushTutorial/blob/master/iOS/README.md#1-creating-the-ssl-certificate) to upload your push notification SSL certificate (Resource 2) from the previous section. 
+
+* If using a self-hosted Parse Server, follow the configuration steps [here](https://github.com/ParsePlatform/parse-server/wiki/Push#2-configure-parse-server).
+* If using a Parse Server hosting service like [back4app](https://docs.back4app.com/docs/parse-migration/push-notification/) or [sashido.io](https://blog.sashido.io/how-to-set-up-ios-push-notifications-in-sashido/), follow the corresponding documentation on how to upload your Push SSL certificate to their backend.
+
+You're now set for the app-side work. Hang on, we're almost there...
 
 ## App side
 
-### Including required libraries
-Some libraries are needed as described in the [quick start guide](https://parse.com/apps/quickstart#parse_push/ios/native/existing). These can be added via build hint `ios.add_libs`.
-<!---
-with value `Foundation.framework;AudioToolbox.framework;CFNetwork.framework;CoreGraphics.framework;CoreLocation.framework;QuartzCore.framework;Security.framework;StoreKit.framework;SystemConfiguration.framework;libz.dylib;libsqlite3.dylib;Parse.a;Bolts.a` Note that `Parse.a` and `Bolts.a` are already include in parse4cn1 so you don't need to add those libraries yourself; the build hint is enough.
--->
-Parse4CN1 already includes them via the newly introduce build hints in cn1libs feature described [here](https://www.codenameone.com/blog/deprecations-simplified-cn1lib-installs-theme-layering.html). To see the list of already included dependencies, see the parse4cn1 [appended properties](https://github.com/sidiabale/parse4cn1/blob/master/codenameone_library_appended.properties) file. 
+### Adding the Parse iOS SDK to your app
+Thanks to [cocoapod support](https://www.codenameone.com/blog/cocoapods.html) in CodenameOne, updating the Parse iOS SDK can easily be done in the application by adding the following build hints:
 
-So you really don't need to *do* anything in this step. It's just for your information.
+`ios.pods=Parse ~> x.y.z` 
+_where x.y.z is the target Parse iOS SDK version, e.g. `1.12.0`_
 
-<!--
-> Note: If your app is using the -ObjC linker flag (i.e. build hint `ios.objC=true`) required by some third-party libraries, you need to *add* the following extra dependencies in to your `ios.add_libs`: `Accounts.framework;Social.framework`-->
+`ios.pods.platform=7.0`
+
+> Push notification on iOS was successfully tested using Parse iOS SDK 1.12.0 but should in principle work with newer versions. Note though that updating to the latest SDK shouldn't be needed as parse4cn1 only uses the SDK for installation and push notification-related functionality which is not likely to change quite often.  As such, it's advisable to at least begin with this tested and trusted version to limit the risks of introducing additional problems in an already complex process.
 
 ### Including push entitlements
 Certain push-related information contained in the provisioning profile (Resource 4) needs to be added to the Entitlements of your app during compilation. Otherwise, push will not work (on some versions of iOS, the app might not even install).
@@ -108,9 +109,13 @@ Add build hint `ios.glAppDelegateHeader` with value `#import "Parse.h" \n #impor
 
 #### Initializing and registering for push notifications
 
-Add build hint `ios.afterFinishLaunching` with the following value (after replacing "yourParseApplicationId" and "yourClientKey" with the right values) and remove the comment lines added to help you understand what's happening.
+Add build hint `ios.afterFinishLaunching` with the following value (after replacing "yourApplicationId", "yourClientKey" and "yourServerUrl" with the right values) and remove the comment lines added to help you understand what's happening.
 
-    [Parse setApplicationId:@"yourParseApplicationId" clientKey:@"yourClientKey"];
+    [Parse initializeWithConfiguration:[ParseClientConfiguration configurationWithBlock:^(id<ParseMutableClientConfiguration> configuration) {
+	   configuration.applicationId = @"yourApplicationId;
+	   configuration.clientKey = @"yourClientKey";
+	   configuration.server = @"yourServerUrl";
+	}]];
     
     UIUserNotificationType userNotificationTypes = (UIUserNotificationTypeAlert |
                                                   UIUserNotificationTypeBadge |
@@ -159,10 +164,10 @@ Basically, the code above does the following:
 2. Register for Push
 3. Track app opens and also notify your CN1 app via parse4cn1's ParsePush class's [callback interface](http://sidiabale.github.io/parse4cn1/javadoc/com/parse4cn1/ParsePush.IPushCallback.html) if the app is opened by clicking a push notification. The latter is delegated to the helper [utility class](https://github.com/sidiabale/parse4cn1/blob/master/native/ios/com_parse4cn1_nativeinterface_Utils.m) that takes care of things like converting the NSDictionary to a ([flattened](https://github.com/sidiabale/parse4cn1/wiki/Push-Notifications-Reference-Implementation#a-note-on-the-push-payload)) JSON string and making sure that callbacks to your CN1 app take place when the app is in a right lifecycle state. Have a look at the utility class and the comments there for more details.
 
-Here's a comment-free, line break-free version of the code above that you can directly add to the build hint (of course, after changing "yourParseApplicationId" and "yourClientKey" to meaningful values):
+Here's a comment-free, line break-free version of the code above that you can directly add to the build hint (of course, after changing "yourApplicationId", "yourClientKey" and "yourServerUrl" to meaningful values):
  
 
-    [Parse setApplicationId:@"yourParseApplicationId" clientKey:@"yourClientKey"]; UIUserNotificationType userNotificationTypes = (UIUserNotificationTypeAlert | UIUserNotificationTypeBadge | UIUserNotificationTypeSound); UIUserNotificationSettings *settings = [UIUserNotificationSettings settingsForTypes:userNotificationTypes categories:nil]; [application registerUserNotificationSettings:settings]; [application registerForRemoteNotifications]; if (application.applicationState != UIApplicationStateBackground) { BOOL preBackgroundPush = ![application respondsToSelector:@selector(backgroundRefreshStatus)]; BOOL oldPushHandlerOnly = ![self respondsToSelector:@selector(application:didReceiveRemoteNotification:fetchCompletionHandler:)]; BOOL noPushPayload = ![launchOptions objectForKey:UIApplicationLaunchOptionsRemoteNotificationKey]; if (preBackgroundPush || oldPushHandlerOnly || noPushPayload) { [PFAnalytics trackAppOpenedWithLaunchOptions:launchOptions]; } NSString *msg; NSDictionary *notificationPayload = launchOptions[UIApplicationLaunchOptionsRemoteNotificationKey]; if (notificationPayload && preBackgroundPush && oldPushHandlerOnly) { msg = @"didFinishLaunchingWithOptions(): App opened via remote notification. Payload="; NSString *json = [com_parse4cn1_nativeinterface_Utils dictToJson:notificationPayload]; msg = [msg stringByAppendingString:json]; [com_parse4cn1_nativeinterface_Utils handleAppOpenedViaPush:notificationPayload]; } else{ msg = @"didFinishLaunchingWithOptions(): App opened normally"; } [com_parse4cn1_nativeinterface_Utils logDebugPlusStateInfo:msg]; }
+    [Parse initializeWithConfiguration:[ParseClientConfiguration configurationWithBlock:^(id<ParseMutableClientConfiguration> configuration) { configuration.applicationId = @"yourApplicationId; configuration.clientKey = @"yourClientKey"; configuration.server = @"yourServerUrl"; }]]; UIUserNotificationType userNotificationTypes = (UIUserNotificationTypeAlert | UIUserNotificationTypeBadge | UIUserNotificationTypeSound); UIUserNotificationSettings *settings = [UIUserNotificationSettings settingsForTypes:userNotificationTypes categories:nil]; [application registerUserNotificationSettings:settings]; [application registerForRemoteNotifications]; if (application.applicationState != UIApplicationStateBackground) { BOOL preBackgroundPush = ![application respondsToSelector:@selector(backgroundRefreshStatus)]; BOOL oldPushHandlerOnly = ![self respondsToSelector:@selector(application:didReceiveRemoteNotification:fetchCompletionHandler:)]; BOOL noPushPayload = ![launchOptions objectForKey:UIApplicationLaunchOptionsRemoteNotificationKey]; if (preBackgroundPush || oldPushHandlerOnly || noPushPayload) { [PFAnalytics trackAppOpenedWithLaunchOptions:launchOptions]; } NSString *msg; NSDictionary *notificationPayload = launchOptions[UIApplicationLaunchOptionsRemoteNotificationKey]; if (notificationPayload && preBackgroundPush && oldPushHandlerOnly) { msg = @"didFinishLaunchingWithOptions(): App opened via remote notification. Payload="; NSString *json = [com_parse4cn1_nativeinterface_Utils dictToJson:notificationPayload]; msg = [msg stringByAppendingString:json]; [com_parse4cn1_nativeinterface_Utils handleAppOpenedViaPush:notificationPayload]; } else{ msg = @"didFinishLaunchingWithOptions(): App opened normally"; } [com_parse4cn1_nativeinterface_Utils logDebugPlusStateInfo:msg]; }
 
 ### Handling push notifications
 
@@ -242,7 +247,7 @@ Both methods delegate handling of incoming push messages to the utility class th
        completionHandler(UIBackgroundFetchResultNoData);
     }
 
-`application:didReceiveRemoteNotification:fetchCompletionHandler` enables background retrieval. An illustration of a possible use case is provided in the Parse push notification [documentation](https://parse.com/docs/ios/guide#push-notifications-responding-to-the-payload) for iOS.
+`application:didReceiveRemoteNotification:fetchCompletionHandler` enables background retrieval. An illustration of a possible use case is provided in the Parse push notification [documentation](http://parseplatform.github.io/docs/ios/guide/#push-notifications-receiving-pushes) for iOS.
 
 Putting everything together, you get the following blob which needs to be added to build hint `ios.glAppDelegateBody`
 
@@ -267,12 +272,12 @@ As explained [here](http://hayageek.com/ios-silent-push-notifications/), this op
 
 If all you need is to be able to receive push messages and for your app to be opened when they are clicked, you can safely continue to the next step. However, if you have more advanced needs like processing incoming push data, switching forms based on contents of push messages, handling silent push messages, etc., you should definitely take a moment to review [this section](https://github.com/sidiabale/parse4cn1/wiki/Push-Notifications-Reference-Implementation#reference-implementation) of the reference implementation that describes how you can realize such customizations.
 
-<!--
-## Compiling 
+
+<!-- ## Compiling 
 
 You're now ready to compile your app. However, you're unfortunately not yet done. An additional resigning step is needed. This is because, at the time of writing (October, 2015), the Entitlements generated by the iOS build does not include some information needed for push. [This thread](https://groups.google.com/d/msg/codenameone-discussions/2FlnhDixJlo/3THrU1_bDgAJ) on the forum explains in more details. It is up to our friends at CodenameOne to decide whether they will support us and make life easier or they'll choose to stick to the status quo in order to ["keep the lights on"](https://groups.google.com/d/msg/codenameone-discussions/2FlnhDixJlo/usNA3niwDwAJ). In any case, there's a workaround - resigning the app yourself as explained below.
 
-### Resigning your app
+<!-- ### Resigning your app
 Resigning requires a few steps that need to be performed on a Mac. The steps are described below:
 
 > Note: If you don't resign your app, on some iOS versions, you'll gladly get an error like "no valid 'aps-environment' entitlement string found for application" (see relevant Google search results [here](https://www.google.com/search?q=no%20valid%20aps-environment%20entitlement%20string%20found%20for%20application&rct=j).). However, on the iOS 9 (and maybe even iOS 8), the app seems to now install successfully. However, you'll simply not receive any push messages and there'll be no errors whatsoever. **So if you think you've done everything in this guide but still are not receiving push messages, make sure you revisit the resigning step!!!** Better still, just do it right now.
@@ -283,7 +288,7 @@ You'll need the following resources:
 * An Entitlements file which you need to create as explained shortly
 * The `.mobileprovision` file that you used during the build (cf. Resource 4 [above](#generating-ios-resources-certificates-provisioning-profiles-app-id-etc))
 
-#### 1. Creating an Entitlements file
+<!-- #### 1. Creating an Entitlements file
 
 Create a text file `Entitlements.plist`. It is an XML file has the following structure:
 
@@ -297,7 +302,7 @@ Create a text file `Entitlements.plist`. It is an XML file has the following str
 
 The `<dict>...</dict>` should contain information from the same .mobileprovision file that you used to build the app. More specifically, search for `<key>Entitlements</key>` in your `.mobileprovision` file and copy the contents of the`<dict>...</dict>` block that immediately follows it into your `Entitlements.plist` file. For your convenience, an Entitlements.plist template as illustrated above is available [here](https://github.com/sidiabale/parse4cn1/wiki/push/ios_templates/Entitlements.plist) for you to download and modify.
 
-#### 2. Resigning
+<!-- #### 2. Resigning
 There are several links online explaining how to resign an iOS app. At the time of writing, the following works (in a command shell on a Mac)
 
 * Unzip the .ipa. The following command would unzip the .ipa to a Payload folder in the current directory: 
@@ -326,7 +331,7 @@ There are several links online explaining how to resign an iOS app. At the time 
 
 > _Tip:_ You probably can find a script online that automates this process or write one for yourself if you like.
 
-#### 3. On the air deployment via Parse hosting
+<!-- #### 3. On the air deployment via Parse hosting
 If you have a physical Mac, you can simply deploy your newly resigned `.ipa` to the connected iOS device. However, if you rely on virtual Mac devices or services like [MacInCloud](http://www.macincloud.com/), you might need a means to once again be able to deploy your app on the fly. 
 
 The good news is that every Parse.com project also includes free cloud hosting which you can use. Read more about it [here](https://www.parse.com/apps/quickstart#hosting). Of course, you can also use your own hosting.
@@ -347,7 +352,7 @@ The steps are roughly:
 -->
 
 ## Compiling and running
-You're done! Compile your app (using your own certificates, of course), deploy to a (real) device, send a push notification via the Parse.com push console or using [parse4cn1](https://github.com/sidiabale/parse4cn1/wiki/Usage-Examples#sending-pushes) and you should receive it on your device. If not:
+You're done! Compile your app (using your own certificates, of course), deploy to a (real) device, send a push notification via the Parse dashboard push console or using [parse4cn1](https://github.com/sidiabale/parse4cn1/wiki/Usage-Examples#sending-pushes) and you should receive it on your device. If not:
 
   * Review the steps above for possible mistakes
   * Compare your implementation with that in the [parse4cn1 test app](https://github.com/sidiabale/parse4cn1/wiki/Push-Notifications-Reference-Implementation#the-parse4cn1-test-app) (maybe also try compiling and deploying that app which features sending and receiving push notifications).
@@ -363,16 +368,16 @@ You most likely forgot to enable push entitlements as explained [here](#includin
 If you are unable to receive push messages, there are a few troubleshooting steps you can take:
 
 1. Did you enable push entitlements as explained [here](#including-push-entitlements)?
-2. Is your installation being created? Check this on the Parse.com [dashboard](https://www.parse.com/apps).
+2. Is your installation being created? Check this on the Parse dashboard.
 3. If the installation is created, confirm that the installation object has non-empty `deviceToken` and `installationId` fields and that `deviceType=ios`. Moreover, fields `appIdentifier` (=packageName) and `appName` should be filled with expected values from your CN1 app's settings. If any of the above fields is missing, it is most likely the case that you have a typo in one of your build hints or you skipped some steps. Double- and triple-check your work!
 4. If these don't help, try googling or asking on the Parse discussion [forum](https://groups.google.com/forum/#!forum/parse-developers) or if you think it's a parse4cn1 issue, create a [ticket](https://github.com/sidiabale/parse4cn1/issues/new) in Github.
 
 ## Useful links
  * CN1 build hints: http://www.codenameone.com/advanced-build.html
  * Official Parse iOS Push notification-related resources
-   * Tutorial: https://parse.com/tutorials/ios-push-notifications
-   * Quick start guide: https://parse.com/apps/quickstart#parse_push/ios/native/existing
-   * iOS guide: https://parse.com/docs/ios/guide#push-notifications
+   * Tutorial: https://github.com/ParsePlatform/PushTutorial/tree/master/iOS
+   * Quick start guide: https://github.com/ParsePlatform/parse-server/wiki/Push#apns-ios
+   * iOS guide: http://parseplatform.github.io/docs/ios/guide/#push-notifications
    * Sample code (demo apps): https://github.com/ParsePlatform/PushTutorial
  * iOS documentation
    * App lifecycle: https://developer.apple.com/library/ios/documentation/iPhone/Conceptual/iPhoneOSProgrammingGuide/TheAppLifeCycle/TheAppLifeCycle.html
