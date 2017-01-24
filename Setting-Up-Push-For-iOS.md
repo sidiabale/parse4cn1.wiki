@@ -16,7 +16,7 @@ This page describes how to set up push notifications for iOS in a CodenameOne ap
       - [Troubleshooting](#troubleshooting)
     - [Uploading the Apple Push Notification SSL Certificates to Parse](#uploading-the-apple-push-notification-ssl-certificates-to-parse)
   - [App side](#app-side)
-    - [Including required libraries](#including-required-libraries)
+    - [Adding the Parse iOS SDK to your app](##adding-the-parse-ios-sdk-to-your-app)
     - [Including push entitlements](#including-push-entitlements)
     - [Initializing the Parse SDK](#initializing-the-parse-sdk)
       - [Including the required headers](#including-the-required-headers)
